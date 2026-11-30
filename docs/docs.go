@@ -247,6 +247,12 @@ const docTemplate = `{
                             "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
+                        }
+                    },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {

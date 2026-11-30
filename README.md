@@ -108,7 +108,17 @@ Regenerate เมื่อแก้ annotation:
 - State: Update/Delete เฉพาะ `Draft`, Activate จาก `Draft`, Cancel จาก `Draft/Active` พร้อม reason
 - Policy number: `POL-YYYYMMDD-XXXX` running ต่อวัน
 
+## Env
+
+ดู `.env.example`
+
+- `PORT` (default 8080)
+- `CORS_ALLOW_ORIGIN` (default `*`)
+
 ## Notes
 
-- ปัจจุบัน outbound adapter เป็น in-memory เพื่อให้รันง่าย
-- ต่อยอด production: DB adapter + migration + transaction/unique constraints, แยก DTO ออกจาก core ให้ชัดขึ้นถ้าต้องการ purity สูง, auth/RBAC, observability, CI/CD
+- `core/service` ใช้ input/output types ของตัวเอง (ไม่ผูกกับ HTTP DTO โดยตรง) ส่วน handler ทำ mapping ระหว่าง DTO <-> service model
+- มี middleware พื้นฐาน: CORS, security headers, ProblemDetails error handler
+- Outbound adapter ตอนนี้เป็น in-memory เพื่อให้รันง่าย
+- มีตัวอย่าง GitHub Actions CI (`.github/workflows/ci.yml`)
+- ต่อยอด production: DB adapter + migration + transaction/unique constraints, auth/RBAC, observability, rate limit, secret management

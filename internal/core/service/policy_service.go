@@ -5,8 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/Sent128/candidate-insurance-go.git/internal/adapter/in/http/dto"
-	"github.com/Sent128/candidate-insurance-go.git/internal/core/domain"
+		"github.com/Sent128/candidate-insurance-go.git/internal/core/domain"
 	"github.com/Sent128/candidate-insurance-go.git/internal/core/port"
 	"github.com/google/uuid"
 )
@@ -21,7 +20,7 @@ func NewPolicyService(repo port.PolicyRepository, customerRepo port.CustomerRepo
 	return &PolicyService{repo: repo, customerRepo: customerRepo, clock: clock}
 }
 
-func (s *PolicyService) Create(ctx context.Context, req dto.CreatePolicyRequest) (*dto.PolicyResponse, error) {
+func (s *PolicyService) Create(ctx context.Context, req CreatePolicyInput) (*PolicyOutput, error) {
 	customerID, policy, err := s.validateAndBuildPolicy(ctx, req, nil)
 	if err != nil {
 		return nil, err
@@ -46,7 +45,7 @@ func (s *PolicyService) Create(ctx context.Context, req dto.CreatePolicyRequest)
 	return &res, nil
 }
 
-func (s *PolicyService) GetByID(ctx context.Context, id uuid.UUID) (*dto.PolicyResponse, error) {
+func (s *PolicyService) GetByID(ctx context.Context, id uuid.UUID) (*PolicyOutput, error) {
 	p, err := s.repo.GetByID(ctx, id)
 	if err != nil {
 		return nil, err
@@ -55,8 +54,8 @@ func (s *PolicyService) GetByID(ctx context.Context, id uuid.UUID) (*dto.PolicyR
 	return &res, nil
 }
 
-func (s *PolicyService) List(ctx context.Context, filter dto.PolicyListFilterRequest) (*dto.PolicyListResponse, error) {
-	page, pageSize := dto.NormalizePage(filter.Page, filter.PageSize)
+func (s *PolicyService) List(ctx context.Context, filter PolicyListFilterInput) (*PolicyListOutput, error) {
+	page, pageSize := NormalizePage(filter.Page, filter.PageSize)
 
 	var customerID *uuid.UUID
 	if filter.CustomerID != "" {
@@ -88,7 +87,7 @@ func (s *PolicyService) List(ctx context.Context, filter dto.PolicyListFilterReq
 	if err != nil {
 		return nil, err
 	}
-	out := make([]dto.PolicyResponse, 0, len(items))
+	out := make([]PolicyOutput, 0, len(items))
 	for i := range items {
 		out = append(out, mapPolicyResponse(&items[i]))
 	}
@@ -96,7 +95,7 @@ func (s *PolicyService) List(ctx context.Context, filter dto.PolicyListFilterReq
 	if total > 0 {
 		totalPages = (total + pageSize - 1) / pageSize
 	}
-	return &dto.PolicyListResponse{
+	return &PolicyListOutput{
 		Items:      out,
 		Page:       page,
 		PageSize:   pageSize,
@@ -105,7 +104,7 @@ func (s *PolicyService) List(ctx context.Context, filter dto.PolicyListFilterReq
 	}, nil
 }
 
-func (s *PolicyService) Update(ctx context.Context, id uuid.UUID, req dto.CreatePolicyRequest) (*dto.PolicyResponse, error) {
+func (s *PolicyService) Update(ctx context.Context, id uuid.UUID, req CreatePolicyInput) (*PolicyOutput, error) {
 	p, err := s.repo.GetByID(ctx, id)
 	if err != nil {
 		return nil, err
@@ -149,7 +148,7 @@ func (s *PolicyService) Delete(ctx context.Context, id uuid.UUID) error {
 	return nil
 }
 
-func (s *PolicyService) Activate(ctx context.Context, id uuid.UUID) (*dto.PolicyResponse, error) {
+func (s *PolicyService) Activate(ctx context.Context, id uuid.UUID) (*PolicyOutput, error) {
 	p, err := s.repo.GetByID(ctx, id)
 	if err != nil {
 		return nil, err
@@ -176,7 +175,7 @@ func (s *PolicyService) Activate(ctx context.Context, id uuid.UUID) (*dto.Policy
 	return &res, nil
 }
 
-func (s *PolicyService) Cancel(ctx context.Context, id uuid.UUID, req dto.CancelPolicyRequest) (*dto.PolicyResponse, error) {
+func (s *PolicyService) Cancel(ctx context.Context, id uuid.UUID, req CancelPolicyInput) (*PolicyOutput, error) {
 	if req.Reason == "" {
 		return nil, domain.Validation("validation failed", map[string][]string{"reason": {"cancel reason is required"}})
 	}
@@ -199,7 +198,7 @@ func (s *PolicyService) Cancel(ctx context.Context, id uuid.UUID, req dto.Cancel
 	return &res, nil
 }
 
-func (s *PolicyService) validateAndBuildPolicy(ctx context.Context, req dto.CreatePolicyRequest, excludeID *uuid.UUID) (uuid.UUID, *domain.Policy, error) {
+func (s *PolicyService) validateAndBuildPolicy(ctx context.Context, req CreatePolicyInput, excludeID *uuid.UUID) (uuid.UUID, *domain.Policy, error) {
 	_ = excludeID
 	customerID, err := uuid.Parse(req.CustomerID)
 	if err != nil {
@@ -283,8 +282,8 @@ func parseDate(s string) (time.Time, error) {
 	return t.UTC(), nil
 }
 
-func mapPolicyResponse(p *domain.Policy) dto.PolicyResponse {
-	return dto.PolicyResponse{
+func mapPolicyResponse(p *domain.Policy) PolicyOutput {
+	return PolicyOutput{
 		ID:           p.ID.String(),
 		PolicyNumber: p.PolicyNumber,
 		CustomerID:   p.CustomerID.String(),

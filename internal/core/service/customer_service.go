@@ -4,28 +4,31 @@ import (
 	"context"
 	"strings"
 
-	"github.com/Sent128/candidate-insurance-go.git/internal/adapter/in/http/dto"
-	"github.com/Sent128/candidate-insurance-go.git/internal/core/domain"
+		"github.com/Sent128/candidate-insurance-go.git/internal/core/domain"
 	"github.com/Sent128/candidate-insurance-go.git/internal/core/port"
 	"github.com/google/uuid"
 )
 
 type CustomerService struct {
-	repo  port.CustomerRepository
-	clock domain.Clock
+	repo       port.CustomerRepository
+	policyRepo port.PolicyRepository
+	clock      domain.Clock
 }
 
-func NewCustomerService(repo port.CustomerRepository, clock domain.Clock) *CustomerService {
-	return &CustomerService{repo: repo, clock: clock}
+func NewCustomerService(repo port.CustomerRepository, policyRepo port.PolicyRepository, clock domain.Clock) *CustomerService {
+	return &CustomerService{repo: repo, policyRepo: policyRepo, clock: clock}
 }
 
-func (s *CustomerService) Create(ctx context.Context, req dto.CreateCustomerRequest) (*dto.CustomerResponse, error) {
+func (s *CustomerService) Create(ctx context.Context, req CreateCustomerInput) (*CustomerOutput, error) {
 	if err := validateNationalID(req.NationalID); err != nil {
 		return nil, err
 	}
 	dob, err := parseDate(req.DateOfBirth)
 	if err != nil {
 		return nil, domain.Validation("validation failed", map[string][]string{"dateOfBirth": {"invalid date format, expected YYYY-MM-DD"}})
+	}
+	if dob.After(s.clock.Now().UTC()) {
+		return nil, domain.Validation("validation failed", map[string][]string{"dateOfBirth": {"dateOfBirth must not be in the future"}})
 	}
 	exists, err := s.repo.ExistsByNationalIDOrEmail(ctx, req.NationalID, req.Email, nil)
 	if err != nil {
@@ -55,7 +58,7 @@ func (s *CustomerService) Create(ctx context.Context, req dto.CreateCustomerRequ
 	return &res, nil
 }
 
-func (s *CustomerService) GetByID(ctx context.Context, id uuid.UUID) (*dto.CustomerResponse, error) {
+func (s *CustomerService) GetByID(ctx context.Context, id uuid.UUID) (*CustomerOutput, error) {
 	c, err := s.repo.GetByID(ctx, id)
 	if err != nil {
 		return nil, err
@@ -64,13 +67,13 @@ func (s *CustomerService) GetByID(ctx context.Context, id uuid.UUID) (*dto.Custo
 	return &res, nil
 }
 
-func (s *CustomerService) List(ctx context.Context, filter dto.ListFilterRequest) (*dto.CustomerListResponse, error) {
-	page, pageSize := dto.NormalizePage(filter.Page, filter.PageSize)
+func (s *CustomerService) List(ctx context.Context, filter ListFilterInput) (*CustomerListOutput, error) {
+	page, pageSize := NormalizePage(filter.Page, filter.PageSize)
 	items, total, err := s.repo.List(ctx, port.CustomerListFilter{Page: page, PageSize: pageSize, Search: filter.Search})
 	if err != nil {
 		return nil, err
 	}
-	res := make([]dto.CustomerResponse, 0, len(items))
+	res := make([]CustomerOutput, 0, len(items))
 	for i := range items {
 		res = append(res, mapCustomerResponse(&items[i]))
 	}
@@ -78,7 +81,7 @@ func (s *CustomerService) List(ctx context.Context, filter dto.ListFilterRequest
 	if total > 0 {
 		totalPages = (total + pageSize - 1) / pageSize
 	}
-	return &dto.CustomerListResponse{
+	return &CustomerListOutput{
 		Items:      res,
 		Page:       page,
 		PageSize:   pageSize,
@@ -87,13 +90,16 @@ func (s *CustomerService) List(ctx context.Context, filter dto.ListFilterRequest
 	}, nil
 }
 
-func (s *CustomerService) Update(ctx context.Context, id uuid.UUID, req dto.UpdateCustomerRequest) (*dto.CustomerResponse, error) {
+func (s *CustomerService) Update(ctx context.Context, id uuid.UUID, req UpdateCustomerInput) (*CustomerOutput, error) {
 	if err := validateNationalID(req.NationalID); err != nil {
 		return nil, err
 	}
 	dob, err := parseDate(req.DateOfBirth)
 	if err != nil {
 		return nil, domain.Validation("validation failed", map[string][]string{"dateOfBirth": {"invalid date format, expected YYYY-MM-DD"}})
+	}
+	if dob.After(s.clock.Now().UTC()) {
+		return nil, domain.Validation("validation failed", map[string][]string{"dateOfBirth": {"dateOfBirth must not be in the future"}})
 	}
 	c, err := s.repo.GetByID(ctx, id)
 	if err != nil {
@@ -129,6 +135,15 @@ func (s *CustomerService) Delete(ctx context.Context, id uuid.UUID) error {
 	if _, err := s.repo.GetByID(ctx, id); err != nil {
 		return err
 	}
+	hasActive, err := s.policyRepo.HasActiveByCustomerID(ctx, id)
+	if err != nil {
+		return domain.Internal("failed to check active policies", err)
+	}
+	if hasActive {
+		return domain.Conflict("cannot delete customer with active policies", map[string][]string{
+			"customerId": {"customer has active policies"},
+		})
+	}
 	if err := s.repo.SoftDelete(ctx, id); err != nil {
 		return domain.Internal("failed to delete customer", err)
 	}
@@ -155,8 +170,8 @@ func validateNationalID(id string) error {
 	return nil
 }
 
-func mapCustomerResponse(c *domain.Customer) dto.CustomerResponse {
-	return dto.CustomerResponse{
+func mapCustomerResponse(c *domain.Customer) CustomerOutput {
+	return CustomerOutput{
 		ID:          c.ID.String(),
 		NationalID:  c.NationalID,
 		FirstName:   c.FirstName,

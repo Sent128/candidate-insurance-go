@@ -3,10 +3,10 @@ package handler
 import (
 	"net/http"
 
-	"github.com/Sent128/candidate-insurance-go.git/internal/core/service"
 	"github.com/Sent128/candidate-insurance-go.git/internal/adapter/in/http/dto"
-	"github.com/Sent128/candidate-insurance-go.git/internal/core/domain"
 	apphttp "github.com/Sent128/candidate-insurance-go.git/internal/adapter/in/http/response"
+	"github.com/Sent128/candidate-insurance-go.git/internal/core/domain"
+	"github.com/Sent128/candidate-insurance-go.git/internal/core/service"
 	"github.com/gin-gonic/gin"
 )
 
@@ -46,12 +46,12 @@ func (h *PolicyHandler) Create(c *gin.Context) {
 		c.Error(domain.Validation("validation failed", validationErrors(err)))
 		return
 	}
-	res, err := h.svc.Create(c.Request.Context(), req)
+	res, err := h.svc.Create(c.Request.Context(), toCreatePolicyInput(req))
 	if err != nil {
 		c.Error(err)
 		return
 	}
-	c.JSON(http.StatusCreated, res)
+	c.JSON(http.StatusCreated, toPolicyResponse(*res))
 }
 
 // List godoc
@@ -74,12 +74,19 @@ func (h *PolicyHandler) List(c *gin.Context) {
 		c.Error(domain.Validation("validation failed", validationErrors(err)))
 		return
 	}
-	res, err := h.svc.List(c.Request.Context(), filter)
+	res, err := h.svc.List(c.Request.Context(), service.PolicyListFilterInput{
+		Page: filter.Page, PageSize: filter.PageSize, Search: filter.Search,
+		CustomerID: filter.CustomerID, ProductType: filter.ProductType, Status: filter.Status,
+	})
 	if err != nil {
 		c.Error(err)
 		return
 	}
-	c.JSON(http.StatusOK, res)
+	out := dto.PolicyListResponse{Page: res.Page, PageSize: res.PageSize, TotalItems: res.TotalItems, TotalPages: res.TotalPages, Items: make([]dto.PolicyResponse, 0, len(res.Items))}
+	for _, it := range res.Items {
+		out.Items = append(out.Items, toPolicyResponse(it))
+	}
+	c.JSON(http.StatusOK, out)
 }
 
 // GetByID godoc
@@ -103,7 +110,7 @@ func (h *PolicyHandler) GetByID(c *gin.Context) {
 		c.Error(err)
 		return
 	}
-	c.JSON(http.StatusOK, res)
+	c.JSON(http.StatusOK, toPolicyResponse(*res))
 }
 
 // Update godoc
@@ -130,12 +137,12 @@ func (h *PolicyHandler) Update(c *gin.Context) {
 		c.Error(domain.Validation("validation failed", validationErrors(err)))
 		return
 	}
-	res, err := h.svc.Update(c.Request.Context(), id, req)
+	res, err := h.svc.Update(c.Request.Context(), id, toCreatePolicyInput(req))
 	if err != nil {
 		c.Error(err)
 		return
 	}
-	c.JSON(http.StatusOK, res)
+	c.JSON(http.StatusOK, toPolicyResponse(*res))
 }
 
 // Delete godoc
@@ -183,7 +190,7 @@ func (h *PolicyHandler) Activate(c *gin.Context) {
 		c.Error(err)
 		return
 	}
-	c.JSON(http.StatusOK, res)
+	c.JSON(http.StatusOK, toPolicyResponse(*res))
 }
 
 // Cancel godoc
@@ -210,12 +217,20 @@ func (h *PolicyHandler) Cancel(c *gin.Context) {
 		c.Error(domain.Validation("validation failed", validationErrors(err)))
 		return
 	}
-	res, err := h.svc.Cancel(c.Request.Context(), id, req)
+	res, err := h.svc.Cancel(c.Request.Context(), id, service.CancelPolicyInput{Reason: req.Reason})
 	if err != nil {
 		c.Error(err)
 		return
 	}
-	c.JSON(http.StatusOK, res)
+	c.JSON(http.StatusOK, toPolicyResponse(*res))
+}
+
+func toCreatePolicyInput(req dto.CreatePolicyRequest) service.CreatePolicyInput {
+	return service.CreatePolicyInput{CustomerID: req.CustomerID, ProductType: req.ProductType, SumInsured: req.SumInsured, Premium: req.Premium, StartDate: req.StartDate, EndDate: req.EndDate}
+}
+
+func toPolicyResponse(out service.PolicyOutput) dto.PolicyResponse {
+	return dto.PolicyResponse{ID: out.ID, PolicyNumber: out.PolicyNumber, CustomerID: out.CustomerID, ProductType: out.ProductType, SumInsured: out.SumInsured, Premium: out.Premium, StartDate: out.StartDate, EndDate: out.EndDate, Status: out.Status, CancelReason: out.CancelReason, CreatedAt: out.CreatedAt, UpdatedAt: out.UpdatedAt}
 }
 
 var _policyProblemDetails = apphttp.ProblemDetails{}

@@ -2,9 +2,9 @@ package memory
 
 import (
 	"context"
+	"sort"
 	"strings"
 	"sync"
-	"time"
 
 	"github.com/Sent128/candidate-insurance-go.git/internal/core/domain"
 	"github.com/Sent128/candidate-insurance-go.git/internal/core/port"
@@ -13,11 +13,12 @@ import (
 
 type CustomerRepository struct {
 	mu    sync.RWMutex
+	clock domain.Clock
 	items map[uuid.UUID]domain.Customer
 }
 
-func NewCustomerRepository() *CustomerRepository {
-	return &CustomerRepository{items: make(map[uuid.UUID]domain.Customer)}
+func NewCustomerRepository(clock domain.Clock) *CustomerRepository {
+	return &CustomerRepository{clock: clock, items: make(map[uuid.UUID]domain.Customer)}
 }
 
 func (r *CustomerRepository) Create(_ context.Context, c *domain.Customer) error {
@@ -55,6 +56,7 @@ func (r *CustomerRepository) List(_ context.Context, filter port.CustomerListFil
 		}
 		out = append(out, c)
 	}
+	sort.Slice(out, func(i, j int) bool { return out[i].CreatedAt.After(out[j].CreatedAt) })
 	total := len(out)
 	page, pageSize := filter.Page, filter.PageSize
 	if page <= 0 {
@@ -92,7 +94,7 @@ func (r *CustomerRepository) SoftDelete(_ context.Context, id uuid.UUID) error {
 	if !ok || c.DeletedAt != nil {
 		return domain.NotFound("customer not found")
 	}
-	now := time.Now().UTC()
+	now := r.clock.Now().UTC()
 	c.DeletedAt = &now
 	r.items[id] = c
 	return nil

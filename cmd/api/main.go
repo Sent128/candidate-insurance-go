@@ -20,10 +20,10 @@ import (
 // @schemes         http
 func main() {
 	clock := domain.RealClock{}
-	customerRepo := memory.NewCustomerRepository()
-	policyRepo := memory.NewPolicyRepository()
+	customerRepo := memory.NewCustomerRepository(clock)
+	policyRepo := memory.NewPolicyRepository(clock)
 
-	customerSvc := service.NewCustomerService(customerRepo, clock)
+	customerSvc := service.NewCustomerService(customerRepo, policyRepo, clock)
 	policySvc := service.NewPolicyService(policyRepo, customerRepo, clock)
 
 	customerHandler := handler.NewCustomerHandler(customerSvc)

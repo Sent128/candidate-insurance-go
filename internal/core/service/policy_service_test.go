@@ -6,8 +6,7 @@ import (
 	"time"
 
 	"github.com/Sent128/candidate-insurance-go.git/internal/core/service"
-	"github.com/Sent128/candidate-insurance-go.git/internal/adapter/in/http/dto"
-	"github.com/Sent128/candidate-insurance-go.git/internal/core/domain"
+		"github.com/Sent128/candidate-insurance-go.git/internal/core/domain"
 	"github.com/Sent128/candidate-insurance-go.git/internal/adapter/out/persistence/memory"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
@@ -16,16 +15,16 @@ import (
 func setupPolicyService(t *testing.T) (*service.PolicyService, *service.CustomerService, domain.Clock) {
 	t.Helper()
 	clock := fixedClock{t: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)}
-	customerRepo := memory.NewCustomerRepository()
-	policyRepo := memory.NewPolicyRepository()
-	customerSvc := service.NewCustomerService(customerRepo, clock)
+	customerRepo := memory.NewCustomerRepository(clock)
+	policyRepo := memory.NewPolicyRepository(clock)
+	customerSvc := service.NewCustomerService(customerRepo, policyRepo, clock)
 	policySvc := service.NewPolicyService(policyRepo, customerRepo, clock)
 	return policySvc, customerSvc, clock
 }
 
-func createTestCustomer(t *testing.T, svc *service.CustomerService) *dto.CustomerResponse {
+func createTestCustomer(t *testing.T, svc *service.CustomerService) *service.CustomerOutput {
 	t.Helper()
-	res, err := svc.Create(context.Background(), dto.CreateCustomerRequest{
+	res, err := svc.Create(context.Background(), service.CreateCustomerInput{
 		NationalID:  "1234567890121",
 		FirstName:   "John",
 		LastName:    "Doe",
@@ -40,7 +39,7 @@ func TestPolicyService_Create_Success(t *testing.T) {
 	policySvc, customerSvc, _ := setupPolicyService(t)
 	c := createTestCustomer(t, customerSvc)
 
-	res, err := policySvc.Create(context.Background(), dto.CreatePolicyRequest{
+	res, err := policySvc.Create(context.Background(), service.CreatePolicyInput{
 		CustomerID:  c.ID,
 		ProductType: "Health",
 		SumInsured:  100000,
@@ -57,7 +56,7 @@ func TestPolicyService_Create_PremiumExceedsSumInsured(t *testing.T) {
 	policySvc, customerSvc, _ := setupPolicyService(t)
 	c := createTestCustomer(t, customerSvc)
 
-	_, err := policySvc.Create(context.Background(), dto.CreatePolicyRequest{
+	_, err := policySvc.Create(context.Background(), service.CreatePolicyInput{
 		CustomerID:  c.ID,
 		ProductType: "Health",
 		SumInsured:  1000,
@@ -75,7 +74,7 @@ func TestPolicyService_Create_AgeOutOfRange(t *testing.T) {
 	policySvc, customerSvc, _ := setupPolicyService(t)
 	c := createTestCustomer(t, customerSvc) // born 1990, age 36 at 2026 - ok for Health
 
-	_, err := policySvc.Create(context.Background(), dto.CreatePolicyRequest{
+	_, err := policySvc.Create(context.Background(), service.CreatePolicyInput{
 		CustomerID:  c.ID,
 		ProductType: "Health",
 		SumInsured:  100000,
@@ -92,7 +91,7 @@ func TestPolicyService_Create_AgeOutOfRange(t *testing.T) {
 func TestPolicyService_Update_OnlyDraft(t *testing.T) {
 	policySvc, customerSvc, _ := setupPolicyService(t)
 	c := createTestCustomer(t, customerSvc)
-	p, err := policySvc.Create(context.Background(), dto.CreatePolicyRequest{
+	p, err := policySvc.Create(context.Background(), service.CreatePolicyInput{
 		CustomerID: c.ID, ProductType: "Health", SumInsured: 100000, Premium: 1000,
 		StartDate: "2026-01-01", EndDate: "2026-12-31",
 	})
@@ -100,7 +99,7 @@ func TestPolicyService_Update_OnlyDraft(t *testing.T) {
 	_, err = policySvc.Activate(context.Background(), mustUUID(p.ID))
 	require.NoError(t, err)
 
-	_, err = policySvc.Update(context.Background(), mustUUID(p.ID), dto.CreatePolicyRequest{
+	_, err = policySvc.Update(context.Background(), mustUUID(p.ID), service.CreatePolicyInput{
 		CustomerID: c.ID, ProductType: "Health", SumInsured: 100000, Premium: 1000,
 		StartDate: "2026-01-01", EndDate: "2026-12-31",
 	})
@@ -112,13 +111,13 @@ func TestPolicyService_Update_OnlyDraft(t *testing.T) {
 func TestPolicyService_Cancel_RequiresReason(t *testing.T) {
 	policySvc, customerSvc, _ := setupPolicyService(t)
 	c := createTestCustomer(t, customerSvc)
-	p, err := policySvc.Create(context.Background(), dto.CreatePolicyRequest{
+	p, err := policySvc.Create(context.Background(), service.CreatePolicyInput{
 		CustomerID: c.ID, ProductType: "Health", SumInsured: 100000, Premium: 1000,
 		StartDate: "2026-01-01", EndDate: "2026-12-31",
 	})
 	require.NoError(t, err)
 
-	_, err = policySvc.Cancel(context.Background(), mustUUID(p.ID), dto.CancelPolicyRequest{Reason: ""})
+	_, err = policySvc.Cancel(context.Background(), mustUUID(p.ID), service.CancelPolicyInput{Reason: ""})
 	var appErr *domain.AppError
 	require.ErrorAs(t, err, &appErr)
 	require.Equal(t, domain.ErrorKindValidation, appErr.Kind)

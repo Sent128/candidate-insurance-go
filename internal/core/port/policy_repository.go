@@ -24,4 +24,5 @@ type PolicyRepository interface {
 	Update(ctx context.Context, p *domain.Policy) error
 	SoftDelete(ctx context.Context, id uuid.UUID) error
 	GeneratePolicyNumber(ctx context.Context, now time.Time) (string, error)
+	HasActiveByCustomerID(ctx context.Context, customerID uuid.UUID) (bool, error)
 }

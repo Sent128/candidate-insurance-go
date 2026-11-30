@@ -4,10 +4,10 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/Sent128/candidate-insurance-go.git/internal/core/service"
 	"github.com/Sent128/candidate-insurance-go.git/internal/adapter/in/http/dto"
-	"github.com/Sent128/candidate-insurance-go.git/internal/core/domain"
 	apphttp "github.com/Sent128/candidate-insurance-go.git/internal/adapter/in/http/response"
+	"github.com/Sent128/candidate-insurance-go.git/internal/core/domain"
+	"github.com/Sent128/candidate-insurance-go.git/internal/core/service"
 	"github.com/gin-gonic/gin"
 	"github.com/go-playground/validator/v10"
 	"github.com/google/uuid"
@@ -20,8 +20,6 @@ type CustomerHandler struct {
 func NewCustomerHandler(svc *service.CustomerService) *CustomerHandler {
 	return &CustomerHandler{svc: svc}
 }
-
-var _ = apphttp.ProblemDetails{} // referenced by swag annotations
 
 func (h *CustomerHandler) RegisterRoutes(rg *gin.RouterGroup) {
 	rg.POST("/customers", h.Create)
@@ -49,12 +47,12 @@ func (h *CustomerHandler) Create(c *gin.Context) {
 		c.Error(domain.Validation("validation failed", validationErrors(err)))
 		return
 	}
-	res, err := h.svc.Create(c.Request.Context(), req)
+	res, err := h.svc.Create(c.Request.Context(), toCreateCustomerInput(req))
 	if err != nil {
 		c.Error(err)
 		return
 	}
-	c.JSON(http.StatusCreated, res)
+	c.JSON(http.StatusCreated, toCustomerResponse(*res))
 }
 
 // List godoc
@@ -73,12 +71,16 @@ func (h *CustomerHandler) List(c *gin.Context) {
 		c.Error(domain.Validation("validation failed", validationErrors(err)))
 		return
 	}
-	res, err := h.svc.List(c.Request.Context(), filter)
+	res, err := h.svc.List(c.Request.Context(), service.ListFilterInput{Page: filter.Page, PageSize: filter.PageSize, Search: filter.Search})
 	if err != nil {
 		c.Error(err)
 		return
 	}
-	c.JSON(http.StatusOK, res)
+	out := dto.CustomerListResponse{Page: res.Page, PageSize: res.PageSize, TotalItems: res.TotalItems, TotalPages: res.TotalPages, Items: make([]dto.CustomerResponse, 0, len(res.Items))}
+	for _, it := range res.Items {
+		out.Items = append(out.Items, toCustomerResponse(it))
+	}
+	c.JSON(http.StatusOK, out)
 }
 
 // GetByID godoc
@@ -102,7 +104,7 @@ func (h *CustomerHandler) GetByID(c *gin.Context) {
 		c.Error(err)
 		return
 	}
-	c.JSON(http.StatusOK, res)
+	c.JSON(http.StatusOK, toCustomerResponse(*res))
 }
 
 // Update godoc
@@ -129,12 +131,12 @@ func (h *CustomerHandler) Update(c *gin.Context) {
 		c.Error(domain.Validation("validation failed", validationErrors(err)))
 		return
 	}
-	res, err := h.svc.Update(c.Request.Context(), id, req)
+	res, err := h.svc.Update(c.Request.Context(), id, toCreateCustomerInput(dto.CreateCustomerRequest(req)))
 	if err != nil {
 		c.Error(err)
 		return
 	}
-	c.JSON(http.StatusOK, res)
+	c.JSON(http.StatusOK, toCustomerResponse(*res))
 }
 
 // Delete godoc
@@ -144,6 +146,7 @@ func (h *CustomerHandler) Update(c *gin.Context) {
 // @Success      204
 // @Failure      400 {object} apphttp.ProblemDetails
 // @Failure      404 {object} apphttp.ProblemDetails
+// @Failure      409 {object} apphttp.ProblemDetails
 // @Failure      500 {object} apphttp.ProblemDetails
 // @Router       /customers/{id} [delete]
 func (h *CustomerHandler) Delete(c *gin.Context) {
@@ -180,3 +183,13 @@ func validationErrors(err error) map[string][]string {
 	out["body"] = []string{"invalid request body"}
 	return out
 }
+
+func toCreateCustomerInput(req dto.CreateCustomerRequest) service.CreateCustomerInput {
+	return service.CreateCustomerInput{NationalID: req.NationalID, FirstName: req.FirstName, LastName: req.LastName, DateOfBirth: req.DateOfBirth, Email: req.Email, Phone: req.Phone}
+}
+
+func toCustomerResponse(out service.CustomerOutput) dto.CustomerResponse {
+	return dto.CustomerResponse{ID: out.ID, NationalID: out.NationalID, FirstName: out.FirstName, LastName: out.LastName, DateOfBirth: out.DateOfBirth, Email: out.Email, Phone: out.Phone, CreatedAt: out.CreatedAt, UpdatedAt: out.UpdatedAt}
+}
+
+var _ = apphttp.ProblemDetails{} // referenced by swag annotations

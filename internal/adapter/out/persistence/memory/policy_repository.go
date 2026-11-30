@@ -3,6 +3,7 @@ package memory
 import (
 	"context"
 	"fmt"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -14,12 +15,14 @@ import (
 
 type PolicyRepository struct {
 	mu       sync.RWMutex
+	clock    domain.Clock
 	items    map[uuid.UUID]domain.Policy
 	counters map[string]int // yyyyMMdd -> last number
 }
 
-func NewPolicyRepository() *PolicyRepository {
+func NewPolicyRepository(clock domain.Clock) *PolicyRepository {
 	return &PolicyRepository{
+		clock:    clock,
 		items:    make(map[uuid.UUID]domain.Policy),
 		counters: make(map[string]int),
 	}
@@ -66,6 +69,7 @@ func (r *PolicyRepository) List(_ context.Context, filter port.PolicyListFilter)
 		}
 		out = append(out, p)
 	}
+	sort.Slice(out, func(i, j int) bool { return out[i].CreatedAt.After(out[j].CreatedAt) })
 	total := len(out)
 	page, pageSize := filter.Page, filter.PageSize
 	if page <= 0 {
@@ -103,7 +107,7 @@ func (r *PolicyRepository) SoftDelete(_ context.Context, id uuid.UUID) error {
 	if !ok || p.DeletedAt != nil {
 		return domain.NotFound("policy not found")
 	}
-	now := time.Now().UTC()
+	now := r.clock.Now().UTC()
 	p.DeletedAt = &now
 	r.items[id] = p
 	return nil
@@ -116,4 +120,15 @@ func (r *PolicyRepository) GeneratePolicyNumber(_ context.Context, now time.Time
 	r.counters[dateKey]++
 	n := r.counters[dateKey]
 	return fmt.Sprintf("POL-%s-%04d", dateKey, n), nil
+}
+
+func (r *PolicyRepository) HasActiveByCustomerID(_ context.Context, customerID uuid.UUID) (bool, error) {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	for _, p := range r.items {
+		if p.DeletedAt == nil && p.CustomerID == customerID && p.Status == domain.PolicyStatusActive {
+			return true, nil
+		}
+	}
+	return false, nil
 }

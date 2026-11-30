@@ -57,8 +57,18 @@ func AgeAt(dob time.Time, at time.Time) int {
 	dobY, dobM, dobD := dob.Date()
 	atY, atM, atD := at.Date()
 	age := atY - dobY
-	if atM < dobM || (atM == dobM && atD < dobD) {
+
+	birthdayPassed := atM > dobM || (atM == dobM && atD >= dobD)
+	// Feb 29 birthday: treat Feb 28 in non-leap year as birthday passed.
+	if !birthdayPassed && dobM == time.February && dobD == 29 && atM == time.February && atD == 28 && !isLeapYear(atY) {
+		birthdayPassed = true
+	}
+	if !birthdayPassed {
 		age--
 	}
 	return age
+}
+
+func isLeapYear(y int) bool {
+	return y%4 == 0 && (y%100 != 0 || y%400 == 0)
 }
