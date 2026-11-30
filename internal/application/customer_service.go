@@ -1,0 +1,156 @@
+package application
+
+import (
+	"context"
+	"strings"
+
+	"github.com/Sent128/candidate-insurance-go.git/internal/application/dto"
+	"github.com/Sent128/candidate-insurance-go.git/internal/domain"
+	"github.com/google/uuid"
+)
+
+type CustomerRepository interface {
+	Create(ctx context.Context, c *domain.Customer) error
+	GetByID(ctx context.Context, id uuid.UUID) (*domain.Customer, error)
+	List(ctx context.Context) ([]domain.Customer, error)
+	Update(ctx context.Context, c *domain.Customer) error
+	SoftDelete(ctx context.Context, id uuid.UUID) error
+	ExistsByNationalIDOrEmail(ctx context.Context, nationalID, email string, excludeID *uuid.UUID) (bool, error)
+}
+
+type CustomerService struct {
+	repo  CustomerRepository
+	clock domain.Clock
+}
+
+func NewCustomerService(repo CustomerRepository, clock domain.Clock) *CustomerService {
+	return &CustomerService{repo: repo, clock: clock}
+}
+
+func (s *CustomerService) Create(ctx context.Context, req dto.CreateCustomerRequest) (*dto.CustomerResponse, error) {
+	if err := validateNationalID(req.NationalID); err != nil {
+		return nil, err
+	}
+	exists, err := s.repo.ExistsByNationalIDOrEmail(ctx, req.NationalID, req.Email, nil)
+	if err != nil {
+		return nil, domain.Internal("failed to check customer uniqueness", err)
+	}
+	if exists {
+		return nil, domain.Conflict("customer already exists", map[string][]string{
+			"nationalId": {"nationalId or email already exists"},
+		})
+	}
+
+	now := s.clock.Now()
+	c := &domain.Customer{
+		ID:         uuid.New(),
+		NationalID: req.NationalID,
+		FirstName:  strings.TrimSpace(req.FirstName),
+		LastName:   strings.TrimSpace(req.LastName),
+		Email:      strings.TrimSpace(req.Email),
+		Phone:      req.Phone,
+		CreatedAt:  now,
+	}
+	if err := s.repo.Create(ctx, c); err != nil {
+		return nil, domain.Internal("failed to create customer", err)
+	}
+	res := mapCustomerResponse(c)
+	return &res, nil
+}
+
+func (s *CustomerService) GetByID(ctx context.Context, id uuid.UUID) (*dto.CustomerResponse, error) {
+	c, err := s.repo.GetByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	res := mapCustomerResponse(c)
+	return &res, nil
+}
+
+func (s *CustomerService) List(ctx context.Context) ([]dto.CustomerResponse, error) {
+	items, err := s.repo.List(ctx)
+	if err != nil {
+		return nil, err
+	}
+	res := make([]dto.CustomerResponse, 0, len(items))
+	for i := range items {
+		res = append(res, mapCustomerResponse(&items[i]))
+	}
+	return res, nil
+}
+
+func (s *CustomerService) Update(ctx context.Context, id uuid.UUID, req dto.UpdateCustomerRequest) (*dto.CustomerResponse, error) {
+	if err := validateNationalID(req.NationalID); err != nil {
+		return nil, err
+	}
+	c, err := s.repo.GetByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	exists, err := s.repo.ExistsByNationalIDOrEmail(ctx, req.NationalID, req.Email, &id)
+	if err != nil {
+		return nil, domain.Internal("failed to check customer uniqueness", err)
+	}
+	if exists {
+		return nil, domain.Conflict("customer already exists", map[string][]string{
+			"nationalId": {"nationalId or email already exists"},
+		})
+	}
+
+	now := s.clock.Now()
+	c.NationalID = req.NationalID
+	c.FirstName = strings.TrimSpace(req.FirstName)
+	c.LastName = strings.TrimSpace(req.LastName)
+	c.Email = strings.TrimSpace(req.Email)
+	c.Phone = req.Phone
+	c.UpdatedAt = &now
+
+	if err := s.repo.Update(ctx, c); err != nil {
+		return nil, domain.Internal("failed to update customer", err)
+	}
+	res := mapCustomerResponse(c)
+	return &res, nil
+}
+
+func (s *CustomerService) Delete(ctx context.Context, id uuid.UUID) error {
+	if _, err := s.repo.GetByID(ctx, id); err != nil {
+		return err
+	}
+	if err := s.repo.SoftDelete(ctx, id); err != nil {
+		return domain.Internal("failed to delete customer", err)
+	}
+	return nil
+}
+
+func validateNationalID(id string) error {
+	if len(id) != 13 {
+		return domain.Validation("validation failed", map[string][]string{"nationalId": {"nationalId must be 13 digits"}})
+	}
+	sum := 0
+	for i := 0; i < 12; i++ {
+		d := int(id[i] - '0')
+		if d < 0 || d > 9 {
+			return domain.Validation("validation failed", map[string][]string{"nationalId": {"nationalId must contain only digits"}})
+		}
+		sum += d * (13 - i)
+	}
+	check := (11 - (sum % 11)) % 10
+	last := int(id[12] - '0')
+	if last < 0 || last > 9 || check != last {
+		return domain.Validation("validation failed", map[string][]string{"nationalId": {"nationalId checksum is invalid"}})
+	}
+	return nil
+}
+
+func mapCustomerResponse(c *domain.Customer) dto.CustomerResponse {
+	return dto.CustomerResponse{
+		ID:         c.ID.String(),
+		NationalID: c.NationalID,
+		FirstName:  c.FirstName,
+		LastName:   c.LastName,
+		Email:      c.Email,
+		Phone:      c.Phone,
+		CreatedAt:  c.CreatedAt,
+		UpdatedAt:  c.UpdatedAt,
+	}
+}

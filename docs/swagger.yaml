@@ -1,0 +1,243 @@
+basePath: /api/v1
+definitions:
+  github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CreateCustomerRequest:
+    properties:
+      email:
+        maxLength: 200
+        type: string
+      firstName:
+        maxLength: 100
+        type: string
+      lastName:
+        maxLength: 100
+        type: string
+      nationalId:
+        type: string
+      phone:
+        maxLength: 10
+        minLength: 9
+        type: string
+    required:
+    - email
+    - firstName
+    - lastName
+    - nationalId
+    type: object
+  github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CustomerResponse:
+    properties:
+      createdAt:
+        type: string
+      email:
+        type: string
+      firstName:
+        type: string
+      id:
+        type: string
+      lastName:
+        type: string
+      nationalId:
+        type: string
+      phone:
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  github_com_Sent128_candidate-insurance-go_git_internal_application_dto.UpdateCustomerRequest:
+    properties:
+      email:
+        maxLength: 200
+        type: string
+      firstName:
+        maxLength: 100
+        type: string
+      lastName:
+        maxLength: 100
+        type: string
+      nationalId:
+        type: string
+      phone:
+        maxLength: 10
+        minLength: 9
+        type: string
+    required:
+    - email
+    - firstName
+    - lastName
+    - nationalId
+    type: object
+  github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails:
+    properties:
+      detail:
+        type: string
+      errors:
+        additionalProperties:
+          items:
+            type: string
+          type: array
+        type: object
+      status:
+        type: integer
+      title:
+        type: string
+      traceId:
+        type: string
+      type:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: Example CRUD API with validation and RFC7807 ProblemDetails.
+  title: PolicyHub API
+  version: "1.0"
+paths:
+  /customers:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CustomerResponse'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+      summary: List customers
+      tags:
+      - customers
+    post:
+      consumes:
+      - application/json
+      description: Create a new customer
+      parameters:
+      - description: Create customer request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CreateCustomerRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CustomerResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+      summary: Create customer
+      tags:
+      - customers
+  /customers/{id}:
+    delete:
+      parameters:
+      - description: Customer ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+      summary: Delete customer (soft delete)
+      tags:
+      - customers
+    get:
+      parameters:
+      - description: Customer ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CustomerResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+      summary: Get customer by ID
+      tags:
+      - customers
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Customer ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Update customer request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.UpdateCustomerRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CustomerResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+      summary: Update customer
+      tags:
+      - customers
+schemes:
+- http
+swagger: "2.0"
