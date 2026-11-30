@@ -3,18 +3,18 @@ package handler
 import (
 	"net/http"
 
-	"github.com/Sent128/candidate-insurance-go.git/internal/application"
-	"github.com/Sent128/candidate-insurance-go.git/internal/application/dto"
-	"github.com/Sent128/candidate-insurance-go.git/internal/domain"
-	apphttp "github.com/Sent128/candidate-insurance-go.git/internal/infrastructure/http"
+	"github.com/Sent128/candidate-insurance-go.git/internal/core/service"
+	"github.com/Sent128/candidate-insurance-go.git/internal/adapter/in/http/dto"
+	"github.com/Sent128/candidate-insurance-go.git/internal/core/domain"
+	apphttp "github.com/Sent128/candidate-insurance-go.git/internal/adapter/in/http/response"
 	"github.com/gin-gonic/gin"
 )
 
 type PolicyHandler struct {
-	svc *application.PolicyService
+	svc *service.PolicyService
 }
 
-func NewPolicyHandler(svc *application.PolicyService) *PolicyHandler {
+func NewPolicyHandler(svc *service.PolicyService) *PolicyHandler {
 	return &PolicyHandler{svc: svc}
 }
 
@@ -58,11 +58,23 @@ func (h *PolicyHandler) Create(c *gin.Context) {
 // @Summary      List policies
 // @Tags         policies
 // @Produce      json
-// @Success      200 {array} dto.PolicyResponse
+// @Param        page query int false "Page number"
+// @Param        pageSize query int false "Page size"
+// @Param        search query string false "Search by policy number"
+// @Param        customerId query string false "Filter by customer ID"
+// @Param        productType query string false "Filter by product type"
+// @Param        status query string false "Filter by status"
+// @Success      200 {object} dto.PolicyListResponse
+// @Failure      400 {object} apphttp.ProblemDetails
 // @Failure      500 {object} apphttp.ProblemDetails
 // @Router       /policies [get]
 func (h *PolicyHandler) List(c *gin.Context) {
-	res, err := h.svc.List(c.Request.Context())
+	var filter dto.PolicyListFilterRequest
+	if err := c.ShouldBindQuery(&filter); err != nil {
+		c.Error(domain.Validation("validation failed", validationErrors(err)))
+		return
+	}
+	res, err := h.svc.List(c.Request.Context(), filter)
 	if err != nil {
 		c.Error(err)
 		return

@@ -1,0 +1,11 @@
+.git
+.tmp
+tmp
+bin
+docs
+*.md
+.air.toml
+.env
+.env.*
+docker-compose.yml
+Dockerfile

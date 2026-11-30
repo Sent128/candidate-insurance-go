@@ -1,31 +1,23 @@
-package application
+package service
 
 import (
 	"context"
 	"fmt"
 	"time"
 
-	"github.com/Sent128/candidate-insurance-go.git/internal/application/dto"
-	"github.com/Sent128/candidate-insurance-go.git/internal/domain"
+	"github.com/Sent128/candidate-insurance-go.git/internal/adapter/in/http/dto"
+	"github.com/Sent128/candidate-insurance-go.git/internal/core/domain"
+	"github.com/Sent128/candidate-insurance-go.git/internal/core/port"
 	"github.com/google/uuid"
 )
 
-type PolicyRepository interface {
-	Create(ctx context.Context, p *domain.Policy) error
-	GetByID(ctx context.Context, id uuid.UUID) (*domain.Policy, error)
-	List(ctx context.Context) ([]domain.Policy, error)
-	Update(ctx context.Context, p *domain.Policy) error
-	SoftDelete(ctx context.Context, id uuid.UUID) error
-	GeneratePolicyNumber(ctx context.Context, now time.Time) (string, error)
-}
-
 type PolicyService struct {
-	repo         PolicyRepository
-	customerRepo CustomerRepository
+	repo         port.PolicyRepository
+	customerRepo port.CustomerRepository
 	clock        domain.Clock
 }
 
-func NewPolicyService(repo PolicyRepository, customerRepo CustomerRepository, clock domain.Clock) *PolicyService {
+func NewPolicyService(repo port.PolicyRepository, customerRepo port.CustomerRepository, clock domain.Clock) *PolicyService {
 	return &PolicyService{repo: repo, customerRepo: customerRepo, clock: clock}
 }
 
@@ -63,8 +55,36 @@ func (s *PolicyService) GetByID(ctx context.Context, id uuid.UUID) (*dto.PolicyR
 	return &res, nil
 }
 
-func (s *PolicyService) List(ctx context.Context) ([]dto.PolicyResponse, error) {
-	items, err := s.repo.List(ctx)
+func (s *PolicyService) List(ctx context.Context, filter dto.PolicyListFilterRequest) (*dto.PolicyListResponse, error) {
+	page, pageSize := dto.NormalizePage(filter.Page, filter.PageSize)
+
+	var customerID *uuid.UUID
+	if filter.CustomerID != "" {
+		id, err := uuid.Parse(filter.CustomerID)
+		if err != nil {
+			return nil, domain.Validation("validation failed", map[string][]string{"customerId": {"invalid uuid"}})
+		}
+		customerID = &id
+	}
+	var productType *domain.ProductType
+	if filter.ProductType != "" {
+		pt := domain.ProductType(filter.ProductType)
+		productType = &pt
+	}
+	var status *domain.PolicyStatus
+	if filter.Status != "" {
+		st := domain.PolicyStatus(filter.Status)
+		status = &st
+	}
+
+	items, total, err := s.repo.List(ctx, port.PolicyListFilter{
+		Page:        page,
+		PageSize:    pageSize,
+		Search:      filter.Search,
+		CustomerID:  customerID,
+		ProductType: productType,
+		Status:      status,
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -72,7 +92,17 @@ func (s *PolicyService) List(ctx context.Context) ([]dto.PolicyResponse, error) 
 	for i := range items {
 		out = append(out, mapPolicyResponse(&items[i]))
 	}
-	return out, nil
+	totalPages := 0
+	if total > 0 {
+		totalPages = (total + pageSize - 1) / pageSize
+	}
+	return &dto.PolicyListResponse{
+		Items:      out,
+		Page:       page,
+		PageSize:   pageSize,
+		TotalItems: total,
+		TotalPages: totalPages,
+	}, nil
 }
 
 func (s *PolicyService) Update(ctx context.Context, id uuid.UUID, req dto.CreatePolicyRequest) (*dto.PolicyResponse, error) {

@@ -1,4 +1,4 @@
-package http
+package response
 
 type ProblemDetails struct {
 	Type    string              `json:"type"`

@@ -3,10 +3,12 @@ package memory
 import (
 	"context"
 	"fmt"
+	"strings"
 	"sync"
 	"time"
 
-	"github.com/Sent128/candidate-insurance-go.git/internal/domain"
+	"github.com/Sent128/candidate-insurance-go.git/internal/core/domain"
+	"github.com/Sent128/candidate-insurance-go.git/internal/core/port"
 	"github.com/google/uuid"
 )
 
@@ -41,16 +43,46 @@ func (r *PolicyRepository) GetByID(_ context.Context, id uuid.UUID) (*domain.Pol
 	return &copy, nil
 }
 
-func (r *PolicyRepository) List(_ context.Context) ([]domain.Policy, error) {
+func (r *PolicyRepository) List(_ context.Context, filter port.PolicyListFilter) ([]domain.Policy, int, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 	out := make([]domain.Policy, 0, len(r.items))
+	search := strings.ToLower(strings.TrimSpace(filter.Search))
 	for _, p := range r.items {
-		if p.DeletedAt == nil {
-			out = append(out, p)
+		if p.DeletedAt != nil {
+			continue
 		}
+		if filter.CustomerID != nil && p.CustomerID != *filter.CustomerID {
+			continue
+		}
+		if filter.ProductType != nil && p.ProductType != *filter.ProductType {
+			continue
+		}
+		if filter.Status != nil && p.Status != *filter.Status {
+			continue
+		}
+		if search != "" && !strings.Contains(strings.ToLower(p.PolicyNumber), search) {
+			continue
+		}
+		out = append(out, p)
 	}
-	return out, nil
+	total := len(out)
+	page, pageSize := filter.Page, filter.PageSize
+	if page <= 0 {
+		page = 1
+	}
+	if pageSize <= 0 {
+		pageSize = 20
+	}
+	start := (page - 1) * pageSize
+	if start > total {
+		return []domain.Policy{}, total, nil
+	}
+	end := start + pageSize
+	if end > total {
+		end = total
+	}
+	return out[start:end], total, nil
 }
 
 func (r *PolicyRepository) Update(_ context.Context, p *domain.Policy) error {

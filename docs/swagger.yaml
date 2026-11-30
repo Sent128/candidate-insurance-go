@@ -1,13 +1,13 @@
 basePath: /api/v1
 definitions:
-  github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CancelPolicyRequest:
+  github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.CancelPolicyRequest:
     properties:
       reason:
         type: string
     required:
     - reason
     type: object
-  github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CreateCustomerRequest:
+  github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.CreateCustomerRequest:
     properties:
       dateOfBirth:
         description: YYYY-MM-DD
@@ -34,7 +34,7 @@ definitions:
     - lastName
     - nationalId
     type: object
-  github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CreatePolicyRequest:
+  github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.CreatePolicyRequest:
     properties:
       customerId:
         type: string
@@ -63,7 +63,22 @@ definitions:
     - startDate
     - sumInsured
     type: object
-  github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CustomerResponse:
+  github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.CustomerListResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.CustomerResponse'
+        type: array
+      page:
+        type: integer
+      pageSize:
+        type: integer
+      totalItems:
+        type: integer
+      totalPages:
+        type: integer
+    type: object
+  github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.CustomerResponse:
     properties:
       createdAt:
         type: string
@@ -84,7 +99,22 @@ definitions:
       updatedAt:
         type: string
     type: object
-  github_com_Sent128_candidate-insurance-go_git_internal_application_dto.PolicyResponse:
+  github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.PolicyListResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.PolicyResponse'
+        type: array
+      page:
+        type: integer
+      pageSize:
+        type: integer
+      totalItems:
+        type: integer
+      totalPages:
+        type: integer
+    type: object
+  github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.PolicyResponse:
     properties:
       cancelReason:
         type: string
@@ -111,7 +141,7 @@ definitions:
       updatedAt:
         type: string
     type: object
-  github_com_Sent128_candidate-insurance-go_git_internal_application_dto.UpdateCustomerRequest:
+  github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.UpdateCustomerRequest:
     properties:
       dateOfBirth:
         description: YYYY-MM-DD
@@ -138,7 +168,7 @@ definitions:
     - lastName
     - nationalId
     type: object
-  github_com_Sent128_candidate-insurance-go_git_internal_application_dto.UpdatePolicyRequest:
+  github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.UpdatePolicyRequest:
     properties:
       customerId:
         type: string
@@ -167,7 +197,7 @@ definitions:
     - startDate
     - sumInsured
     type: object
-  github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails:
+  github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails:
     properties:
       detail:
         type: string
@@ -195,19 +225,30 @@ info:
 paths:
   /customers:
     get:
+      parameters:
+      - description: Page number
+        in: query
+        name: page
+        type: integer
+      - description: Page size
+        in: query
+        name: pageSize
+        type: integer
+      - description: Search by name/email/nationalId
+        in: query
+        name: search
+        type: string
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            items:
-              $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CustomerResponse'
-            type: array
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.CustomerListResponse'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
       summary: List customers
       tags:
       - customers
@@ -221,26 +262,26 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CreateCustomerRequest'
+          $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.CreateCustomerRequest'
       produces:
       - application/json
       responses:
         "201":
           description: Created
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CustomerResponse'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.CustomerResponse'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
         "409":
           description: Conflict
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
       summary: Create customer
       tags:
       - customers
@@ -258,15 +299,15 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
       summary: Delete customer (soft delete)
       tags:
       - customers
@@ -283,19 +324,19 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CustomerResponse'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.CustomerResponse'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
       summary: Get customer by ID
       tags:
       - customers
@@ -313,48 +354,75 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.UpdateCustomerRequest'
+          $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.UpdateCustomerRequest'
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CustomerResponse'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.CustomerResponse'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
         "409":
           description: Conflict
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
       summary: Update customer
       tags:
       - customers
   /policies:
     get:
+      parameters:
+      - description: Page number
+        in: query
+        name: page
+        type: integer
+      - description: Page size
+        in: query
+        name: pageSize
+        type: integer
+      - description: Search by policy number
+        in: query
+        name: search
+        type: string
+      - description: Filter by customer ID
+        in: query
+        name: customerId
+        type: string
+      - description: Filter by product type
+        in: query
+        name: productType
+        type: string
+      - description: Filter by status
+        in: query
+        name: status
+        type: string
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            items:
-              $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.PolicyResponse'
-            type: array
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.PolicyListResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
       summary: List policies
       tags:
       - policies
@@ -367,30 +435,30 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CreatePolicyRequest'
+          $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.CreatePolicyRequest'
       produces:
       - application/json
       responses:
         "201":
           description: Created
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.PolicyResponse'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.PolicyResponse'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
         "409":
           description: Conflict
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
       summary: Create policy
       tags:
       - policies
@@ -408,19 +476,19 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
         "409":
           description: Conflict
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
       summary: Delete policy (Draft only, soft delete)
       tags:
       - policies
@@ -437,19 +505,19 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.PolicyResponse'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.PolicyResponse'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
       summary: Get policy by ID
       tags:
       - policies
@@ -467,30 +535,30 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.UpdatePolicyRequest'
+          $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.UpdatePolicyRequest'
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.PolicyResponse'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.PolicyResponse'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
         "409":
           description: Conflict
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
       summary: Update policy (Draft only)
       tags:
       - policies
@@ -508,23 +576,23 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.PolicyResponse'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.PolicyResponse'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
         "409":
           description: Conflict
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
       summary: Activate policy (Draft -> Active)
       tags:
       - policies
@@ -543,30 +611,30 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CancelPolicyRequest'
+          $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.CancelPolicyRequest'
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.PolicyResponse'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.PolicyResponse'
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
         "404":
           description: Not Found
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
         "409":
           description: Conflict
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails'
+            $ref: '#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails'
       summary: Cancel policy (Draft/Active -> Cancelled)
       tags:
       - policies

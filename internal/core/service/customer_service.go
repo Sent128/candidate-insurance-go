@@ -1,29 +1,21 @@
-package application
+package service
 
 import (
 	"context"
 	"strings"
 
-	"github.com/Sent128/candidate-insurance-go.git/internal/application/dto"
-	"github.com/Sent128/candidate-insurance-go.git/internal/domain"
+	"github.com/Sent128/candidate-insurance-go.git/internal/adapter/in/http/dto"
+	"github.com/Sent128/candidate-insurance-go.git/internal/core/domain"
+	"github.com/Sent128/candidate-insurance-go.git/internal/core/port"
 	"github.com/google/uuid"
 )
 
-type CustomerRepository interface {
-	Create(ctx context.Context, c *domain.Customer) error
-	GetByID(ctx context.Context, id uuid.UUID) (*domain.Customer, error)
-	List(ctx context.Context) ([]domain.Customer, error)
-	Update(ctx context.Context, c *domain.Customer) error
-	SoftDelete(ctx context.Context, id uuid.UUID) error
-	ExistsByNationalIDOrEmail(ctx context.Context, nationalID, email string, excludeID *uuid.UUID) (bool, error)
-}
-
 type CustomerService struct {
-	repo  CustomerRepository
+	repo  port.CustomerRepository
 	clock domain.Clock
 }
 
-func NewCustomerService(repo CustomerRepository, clock domain.Clock) *CustomerService {
+func NewCustomerService(repo port.CustomerRepository, clock domain.Clock) *CustomerService {
 	return &CustomerService{repo: repo, clock: clock}
 }
 
@@ -72,8 +64,9 @@ func (s *CustomerService) GetByID(ctx context.Context, id uuid.UUID) (*dto.Custo
 	return &res, nil
 }
 
-func (s *CustomerService) List(ctx context.Context) ([]dto.CustomerResponse, error) {
-	items, err := s.repo.List(ctx)
+func (s *CustomerService) List(ctx context.Context, filter dto.ListFilterRequest) (*dto.CustomerListResponse, error) {
+	page, pageSize := dto.NormalizePage(filter.Page, filter.PageSize)
+	items, total, err := s.repo.List(ctx, port.CustomerListFilter{Page: page, PageSize: pageSize, Search: filter.Search})
 	if err != nil {
 		return nil, err
 	}
@@ -81,7 +74,17 @@ func (s *CustomerService) List(ctx context.Context) ([]dto.CustomerResponse, err
 	for i := range items {
 		res = append(res, mapCustomerResponse(&items[i]))
 	}
-	return res, nil
+	totalPages := 0
+	if total > 0 {
+		totalPages = (total + pageSize - 1) / pageSize
+	}
+	return &dto.CustomerListResponse{
+		Items:      res,
+		Page:       page,
+		PageSize:   pageSize,
+		TotalItems: total,
+		TotalPages: totalPages,
+	}, nil
 }
 
 func (s *CustomerService) Update(ctx context.Context, id uuid.UUID, req dto.UpdateCustomerRequest) (*dto.CustomerResponse, error) {

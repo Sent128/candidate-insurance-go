@@ -4,8 +4,8 @@ import (
 	"errors"
 	"net/http"
 
-	apphttp "github.com/Sent128/candidate-insurance-go.git/internal/infrastructure/http"
-	"github.com/Sent128/candidate-insurance-go.git/internal/domain"
+	apphttp "github.com/Sent128/candidate-insurance-go.git/internal/adapter/in/http/response"
+	"github.com/Sent128/candidate-insurance-go.git/internal/core/domain"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 )

@@ -2,10 +2,12 @@ package memory
 
 import (
 	"context"
+	"strings"
 	"sync"
 	"time"
 
-	"github.com/Sent128/candidate-insurance-go.git/internal/domain"
+	"github.com/Sent128/candidate-insurance-go.git/internal/core/domain"
+	"github.com/Sent128/candidate-insurance-go.git/internal/core/port"
 	"github.com/google/uuid"
 )
 
@@ -36,16 +38,40 @@ func (r *CustomerRepository) GetByID(_ context.Context, id uuid.UUID) (*domain.C
 	return &copy, nil
 }
 
-func (r *CustomerRepository) List(_ context.Context) ([]domain.Customer, error) {
+func (r *CustomerRepository) List(_ context.Context, filter port.CustomerListFilter) ([]domain.Customer, int, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 	out := make([]domain.Customer, 0, len(r.items))
+	search := strings.ToLower(strings.TrimSpace(filter.Search))
 	for _, c := range r.items {
-		if c.DeletedAt == nil {
-			out = append(out, c)
+		if c.DeletedAt != nil {
+			continue
 		}
+		if search != "" {
+			hay := strings.ToLower(c.FirstName + " " + c.LastName + " " + c.Email + " " + c.NationalID)
+			if !strings.Contains(hay, search) {
+				continue
+			}
+		}
+		out = append(out, c)
 	}
-	return out, nil
+	total := len(out)
+	page, pageSize := filter.Page, filter.PageSize
+	if page <= 0 {
+		page = 1
+	}
+	if pageSize <= 0 {
+		pageSize = 20
+	}
+	start := (page - 1) * pageSize
+	if start > total {
+		return []domain.Customer{}, total, nil
+	}
+	end := start + pageSize
+	if end > total {
+		end = total
+	}
+	return out[start:end], total, nil
 }
 
 func (r *CustomerRepository) Update(_ context.Context, c *domain.Customer) error {

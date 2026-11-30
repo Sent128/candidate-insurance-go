@@ -4,20 +4,20 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/Sent128/candidate-insurance-go.git/internal/application"
-	"github.com/Sent128/candidate-insurance-go.git/internal/application/dto"
-	"github.com/Sent128/candidate-insurance-go.git/internal/domain"
-	apphttp "github.com/Sent128/candidate-insurance-go.git/internal/infrastructure/http"
+	"github.com/Sent128/candidate-insurance-go.git/internal/core/service"
+	"github.com/Sent128/candidate-insurance-go.git/internal/adapter/in/http/dto"
+	"github.com/Sent128/candidate-insurance-go.git/internal/core/domain"
+	apphttp "github.com/Sent128/candidate-insurance-go.git/internal/adapter/in/http/response"
 	"github.com/gin-gonic/gin"
 	"github.com/go-playground/validator/v10"
 	"github.com/google/uuid"
 )
 
 type CustomerHandler struct {
-	svc *application.CustomerService
+	svc *service.CustomerService
 }
 
-func NewCustomerHandler(svc *application.CustomerService) *CustomerHandler {
+func NewCustomerHandler(svc *service.CustomerService) *CustomerHandler {
 	return &CustomerHandler{svc: svc}
 }
 
@@ -61,11 +61,19 @@ func (h *CustomerHandler) Create(c *gin.Context) {
 // @Summary      List customers
 // @Tags         customers
 // @Produce      json
-// @Success      200 {array} dto.CustomerResponse
+// @Param        page query int false "Page number"
+// @Param        pageSize query int false "Page size"
+// @Param        search query string false "Search by name/email/nationalId"
+// @Success      200 {object} dto.CustomerListResponse
 // @Failure      500 {object} apphttp.ProblemDetails
 // @Router       /customers [get]
 func (h *CustomerHandler) List(c *gin.Context) {
-	res, err := h.svc.List(c.Request.Context())
+	var filter dto.ListFilterRequest
+	if err := c.ShouldBindQuery(&filter); err != nil {
+		c.Error(domain.Validation("validation failed", validationErrors(err)))
+		return
+	}
+	res, err := h.svc.List(c.Request.Context(), filter)
 	if err != nil {
 		c.Error(err)
 		return

@@ -1,14 +1,14 @@
-package application_test
+package service_test
 
 import (
 	"context"
 	"testing"
 	"time"
 
-	"github.com/Sent128/candidate-insurance-go.git/internal/application"
-	"github.com/Sent128/candidate-insurance-go.git/internal/application/dto"
-	"github.com/Sent128/candidate-insurance-go.git/internal/domain"
-	"github.com/Sent128/candidate-insurance-go.git/internal/infrastructure/persistence/memory"
+	"github.com/Sent128/candidate-insurance-go.git/internal/core/service"
+	"github.com/Sent128/candidate-insurance-go.git/internal/adapter/in/http/dto"
+	"github.com/Sent128/candidate-insurance-go.git/internal/core/domain"
+	"github.com/Sent128/candidate-insurance-go.git/internal/adapter/out/persistence/memory"
 	"github.com/stretchr/testify/require"
 )
 
@@ -17,7 +17,7 @@ type fixedClock struct{ t time.Time }
 func (f fixedClock) Now() time.Time { return f.t }
 
 func TestCustomerService_Create_InvalidNationalID(t *testing.T) {
-	svc := application.NewCustomerService(memory.NewCustomerRepository(), fixedClock{t: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)})
+	svc := service.NewCustomerService(memory.NewCustomerRepository(), fixedClock{t: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)})
 
 	_, err := svc.Create(context.Background(), dto.CreateCustomerRequest{
 		NationalID:  "123", // invalid
@@ -34,7 +34,7 @@ func TestCustomerService_Create_InvalidNationalID(t *testing.T) {
 }
 
 func TestCustomerService_Create_Duplicate_ReturnsConflict(t *testing.T) {
-	svc := application.NewCustomerService(memory.NewCustomerRepository(), fixedClock{t: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)})
+	svc := service.NewCustomerService(memory.NewCustomerRepository(), fixedClock{t: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)})
 	req := dto.CreateCustomerRequest{
 		NationalID:  "1234567890121", // checksum valid
 		FirstName:   "John",

@@ -31,3 +31,12 @@ type PolicyResponse struct {
 	CreatedAt    time.Time  `json:"createdAt"`
 	UpdatedAt    *time.Time `json:"updatedAt,omitempty"`
 }
+
+type PolicyListFilterRequest struct {
+	Page        int    `form:"page" json:"page"`
+	PageSize    int    `form:"pageSize" json:"pageSize"`
+	Search      string `form:"search" json:"search"`
+	CustomerID  string `form:"customerId" json:"customerId"`
+	ProductType string `form:"productType" json:"productType"`
+	Status      string `form:"status" json:"status"`
+}

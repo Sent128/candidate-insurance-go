@@ -3,8 +3,8 @@ package router
 import (
 	"net/http"
 
-	"github.com/Sent128/candidate-insurance-go.git/internal/infrastructure/http/handler"
-	"github.com/Sent128/candidate-insurance-go.git/internal/infrastructure/http/middleware"
+	"github.com/Sent128/candidate-insurance-go.git/internal/adapter/in/http/handler"
+	"github.com/Sent128/candidate-insurance-go.git/internal/adapter/in/http/middleware"
 	"github.com/gin-gonic/gin"
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"

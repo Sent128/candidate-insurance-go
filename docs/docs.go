@@ -24,20 +24,37 @@ const docTemplate = `{
                     "customers"
                 ],
                 "summary": "List customers",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Page number",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page size",
+                        "name": "pageSize",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Search by name/email/nationalId",
+                        "name": "search",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CustomerResponse"
-                            }
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.CustomerListResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     }
                 }
@@ -61,7 +78,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CreateCustomerRequest"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.CreateCustomerRequest"
                         }
                     }
                 ],
@@ -69,25 +86,25 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CustomerResponse"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.CustomerResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     },
                     "409": {
                         "description": "Conflict",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     }
                 }
@@ -115,25 +132,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CustomerResponse"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.CustomerResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     }
                 }
@@ -163,7 +180,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.UpdateCustomerRequest"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.UpdateCustomerRequest"
                         }
                     }
                 ],
@@ -171,31 +188,31 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CustomerResponse"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.CustomerResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     },
                     "409": {
                         "description": "Conflict",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     }
                 }
@@ -221,19 +238,19 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     }
                 }
@@ -248,20 +265,61 @@ const docTemplate = `{
                     "policies"
                 ],
                 "summary": "List policies",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Page number",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page size",
+                        "name": "pageSize",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Search by policy number",
+                        "name": "search",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by customer ID",
+                        "name": "customerId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by product type",
+                        "name": "productType",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by status",
+                        "name": "status",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.PolicyResponse"
-                            }
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.PolicyListResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     }
                 }
@@ -284,7 +342,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CreatePolicyRequest"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.CreatePolicyRequest"
                         }
                     }
                 ],
@@ -292,31 +350,31 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.PolicyResponse"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.PolicyResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     },
                     "409": {
                         "description": "Conflict",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     }
                 }
@@ -344,25 +402,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.PolicyResponse"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.PolicyResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     }
                 }
@@ -392,7 +450,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.UpdatePolicyRequest"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.UpdatePolicyRequest"
                         }
                     }
                 ],
@@ -400,31 +458,31 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.PolicyResponse"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.PolicyResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     },
                     "409": {
                         "description": "Conflict",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     }
                 }
@@ -450,25 +508,25 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     },
                     "409": {
                         "description": "Conflict",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     }
                 }
@@ -496,31 +554,31 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.PolicyResponse"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.PolicyResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     },
                     "409": {
                         "description": "Conflict",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     }
                 }
@@ -552,7 +610,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CancelPolicyRequest"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.CancelPolicyRequest"
                         }
                     }
                 ],
@@ -560,31 +618,31 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.PolicyResponse"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.PolicyResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     },
                     "409": {
                         "description": "Conflict",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails"
                         }
                     }
                 }
@@ -592,7 +650,7 @@ const docTemplate = `{
         }
     },
     "definitions": {
-        "github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CancelPolicyRequest": {
+        "github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.CancelPolicyRequest": {
             "type": "object",
             "required": [
                 "reason"
@@ -603,7 +661,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CreateCustomerRequest": {
+        "github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.CreateCustomerRequest": {
             "type": "object",
             "required": [
                 "dateOfBirth",
@@ -639,7 +697,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CreatePolicyRequest": {
+        "github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.CreatePolicyRequest": {
             "type": "object",
             "required": [
                 "customerId",
@@ -678,7 +736,30 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CustomerResponse": {
+        "github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.CustomerListResponse": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.CustomerResponse"
+                    }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "totalItems": {
+                    "type": "integer"
+                },
+                "totalPages": {
+                    "type": "integer"
+                }
+            }
+        },
+        "github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.CustomerResponse": {
             "type": "object",
             "properties": {
                 "createdAt": {
@@ -710,7 +791,30 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Sent128_candidate-insurance-go_git_internal_application_dto.PolicyResponse": {
+        "github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.PolicyListResponse": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.PolicyResponse"
+                    }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "totalItems": {
+                    "type": "integer"
+                },
+                "totalPages": {
+                    "type": "integer"
+                }
+            }
+        },
+        "github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.PolicyResponse": {
             "type": "object",
             "properties": {
                 "cancelReason": {
@@ -751,7 +855,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Sent128_candidate-insurance-go_git_internal_application_dto.UpdateCustomerRequest": {
+        "github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.UpdateCustomerRequest": {
             "type": "object",
             "required": [
                 "dateOfBirth",
@@ -787,7 +891,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Sent128_candidate-insurance-go_git_internal_application_dto.UpdatePolicyRequest": {
+        "github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_dto.UpdatePolicyRequest": {
             "type": "object",
             "required": [
                 "customerId",
@@ -826,7 +930,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails": {
+        "github_com_Sent128_candidate-insurance-go_git_internal_adapter_in_http_response.ProblemDetails": {
             "type": "object",
             "properties": {
                 "detail": {

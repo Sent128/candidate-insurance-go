@@ -2,13 +2,14 @@ package main
 
 import (
 	"log"
+	"os"
 
 	_ "github.com/Sent128/candidate-insurance-go.git/docs"
-	"github.com/Sent128/candidate-insurance-go.git/internal/application"
-	"github.com/Sent128/candidate-insurance-go.git/internal/domain"
-	"github.com/Sent128/candidate-insurance-go.git/internal/infrastructure/http/handler"
-	"github.com/Sent128/candidate-insurance-go.git/internal/infrastructure/http/router"
-	"github.com/Sent128/candidate-insurance-go.git/internal/infrastructure/persistence/memory"
+	"github.com/Sent128/candidate-insurance-go.git/internal/core/service"
+	"github.com/Sent128/candidate-insurance-go.git/internal/core/domain"
+	"github.com/Sent128/candidate-insurance-go.git/internal/adapter/in/http/handler"
+	"github.com/Sent128/candidate-insurance-go.git/internal/adapter/in/http/router"
+	"github.com/Sent128/candidate-insurance-go.git/internal/adapter/out/persistence/memory"
 )
 
 // @title           PolicyHub API
@@ -22,14 +23,19 @@ func main() {
 	customerRepo := memory.NewCustomerRepository()
 	policyRepo := memory.NewPolicyRepository()
 
-	customerSvc := application.NewCustomerService(customerRepo, clock)
-	policySvc := application.NewPolicyService(policyRepo, customerRepo, clock)
+	customerSvc := service.NewCustomerService(customerRepo, clock)
+	policySvc := service.NewPolicyService(policyRepo, customerRepo, clock)
 
 	customerHandler := handler.NewCustomerHandler(customerSvc)
 	policyHandler := handler.NewPolicyHandler(policySvc)
 
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+
 	r := router.New(customerHandler, policyHandler)
-	if err := r.Run(":8080"); err != nil {
+	if err := r.Run(":" + port); err != nil {
 		log.Fatal(err)
 	}
 }
