@@ -19,11 +19,16 @@ import (
 // @schemes         http
 func main() {
 	clock := domain.RealClock{}
-	repo := memory.NewCustomerRepository()
-	svc := application.NewCustomerService(repo, clock)
-	h := handler.NewCustomerHandler(svc)
+	customerRepo := memory.NewCustomerRepository()
+	policyRepo := memory.NewPolicyRepository()
 
-	r := router.New(h)
+	customerSvc := application.NewCustomerService(customerRepo, clock)
+	policySvc := application.NewPolicyService(policyRepo, customerRepo, clock)
+
+	customerHandler := handler.NewCustomerHandler(customerSvc)
+	policyHandler := handler.NewPolicyHandler(policySvc)
+
+	r := router.New(customerHandler, policyHandler)
 	if err := r.Run(":8080"); err != nil {
 		log.Fatal(err)
 	}

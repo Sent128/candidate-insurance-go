@@ -235,18 +235,385 @@
                     }
                 }
             }
+        },
+        "/policies": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "policies"
+                ],
+                "summary": "List policies",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.PolicyResponse"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "policies"
+                ],
+                "summary": "Create policy",
+                "parameters": [
+                    {
+                        "description": "Create policy request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CreatePolicyRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.PolicyResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                        }
+                    }
+                }
+            }
+        },
+        "/policies/{id}": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "policies"
+                ],
+                "summary": "Get policy by ID",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Policy ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.PolicyResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "policies"
+                ],
+                "summary": "Update policy (Draft only)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Policy ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Update policy request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.UpdatePolicyRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.PolicyResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "policies"
+                ],
+                "summary": "Delete policy (Draft only, soft delete)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Policy ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                        }
+                    }
+                }
+            }
+        },
+        "/policies/{id}/activate": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "policies"
+                ],
+                "summary": "Activate policy (Draft -\u003e Active)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Policy ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.PolicyResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                        }
+                    }
+                }
+            }
+        },
+        "/policies/{id}/cancel": {
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "policies"
+                ],
+                "summary": "Cancel policy (Draft/Active -\u003e Cancelled)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Policy ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Cancel policy request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CancelPolicyRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_application_dto.PolicyResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_Sent128_candidate-insurance-go_git_internal_infrastructure_http.ProblemDetails"
+                        }
+                    }
+                }
+            }
         }
     },
     "definitions": {
+        "github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CancelPolicyRequest": {
+            "type": "object",
+            "required": [
+                "reason"
+            ],
+            "properties": {
+                "reason": {
+                    "type": "string"
+                }
+            }
+        },
         "github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CreateCustomerRequest": {
             "type": "object",
             "required": [
+                "dateOfBirth",
                 "email",
                 "firstName",
                 "lastName",
                 "nationalId"
             ],
             "properties": {
+                "dateOfBirth": {
+                    "description": "YYYY-MM-DD",
+                    "type": "string"
+                },
                 "email": {
                     "type": "string",
                     "maxLength": 200
@@ -269,10 +636,52 @@
                 }
             }
         },
+        "github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CreatePolicyRequest": {
+            "type": "object",
+            "required": [
+                "customerId",
+                "endDate",
+                "premium",
+                "productType",
+                "startDate",
+                "sumInsured"
+            ],
+            "properties": {
+                "customerId": {
+                    "type": "string"
+                },
+                "endDate": {
+                    "description": "YYYY-MM-DD",
+                    "type": "string"
+                },
+                "premium": {
+                    "type": "number"
+                },
+                "productType": {
+                    "type": "string",
+                    "enum": [
+                        "Life",
+                        "Health",
+                        "Motor",
+                        "Travel"
+                    ]
+                },
+                "startDate": {
+                    "description": "YYYY-MM-DD",
+                    "type": "string"
+                },
+                "sumInsured": {
+                    "type": "number"
+                }
+            }
+        },
         "github_com_Sent128_candidate-insurance-go_git_internal_application_dto.CustomerResponse": {
             "type": "object",
             "properties": {
                 "createdAt": {
+                    "type": "string"
+                },
+                "dateOfBirth": {
                     "type": "string"
                 },
                 "email": {
@@ -298,15 +707,61 @@
                 }
             }
         },
+        "github_com_Sent128_candidate-insurance-go_git_internal_application_dto.PolicyResponse": {
+            "type": "object",
+            "properties": {
+                "cancelReason": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "customerId": {
+                    "type": "string"
+                },
+                "endDate": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "policyNumber": {
+                    "type": "string"
+                },
+                "premium": {
+                    "type": "number"
+                },
+                "productType": {
+                    "type": "string"
+                },
+                "startDate": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "sumInsured": {
+                    "type": "number"
+                },
+                "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
         "github_com_Sent128_candidate-insurance-go_git_internal_application_dto.UpdateCustomerRequest": {
             "type": "object",
             "required": [
+                "dateOfBirth",
                 "email",
                 "firstName",
                 "lastName",
                 "nationalId"
             ],
             "properties": {
+                "dateOfBirth": {
+                    "description": "YYYY-MM-DD",
+                    "type": "string"
+                },
                 "email": {
                     "type": "string",
                     "maxLength": 200
@@ -326,6 +781,45 @@
                     "type": "string",
                     "maxLength": 10,
                     "minLength": 9
+                }
+            }
+        },
+        "github_com_Sent128_candidate-insurance-go_git_internal_application_dto.UpdatePolicyRequest": {
+            "type": "object",
+            "required": [
+                "customerId",
+                "endDate",
+                "premium",
+                "productType",
+                "startDate",
+                "sumInsured"
+            ],
+            "properties": {
+                "customerId": {
+                    "type": "string"
+                },
+                "endDate": {
+                    "description": "YYYY-MM-DD",
+                    "type": "string"
+                },
+                "premium": {
+                    "type": "number"
+                },
+                "productType": {
+                    "type": "string",
+                    "enum": [
+                        "Life",
+                        "Health",
+                        "Motor",
+                        "Travel"
+                    ]
+                },
+                "startDate": {
+                    "description": "YYYY-MM-DD",
+                    "type": "string"
+                },
+                "sumInsured": {
+                    "type": "number"
                 }
             }
         },

@@ -1,0 +1,209 @@
+package handler
+
+import (
+	"net/http"
+
+	"github.com/Sent128/candidate-insurance-go.git/internal/application"
+	"github.com/Sent128/candidate-insurance-go.git/internal/application/dto"
+	"github.com/Sent128/candidate-insurance-go.git/internal/domain"
+	apphttp "github.com/Sent128/candidate-insurance-go.git/internal/infrastructure/http"
+	"github.com/gin-gonic/gin"
+)
+
+type PolicyHandler struct {
+	svc *application.PolicyService
+}
+
+func NewPolicyHandler(svc *application.PolicyService) *PolicyHandler {
+	return &PolicyHandler{svc: svc}
+}
+
+func (h *PolicyHandler) RegisterRoutes(rg *gin.RouterGroup) {
+	rg.POST("/policies", h.Create)
+	rg.GET("/policies", h.List)
+	rg.GET("/policies/:id", h.GetByID)
+	rg.PUT("/policies/:id", h.Update)
+	rg.DELETE("/policies/:id", h.Delete)
+	rg.POST("/policies/:id/activate", h.Activate)
+	rg.POST("/policies/:id/cancel", h.Cancel)
+}
+
+// Create godoc
+// @Summary      Create policy
+// @Tags         policies
+// @Accept       json
+// @Produce      json
+// @Param        request body dto.CreatePolicyRequest true "Create policy request"
+// @Success      201 {object} dto.PolicyResponse
+// @Failure      400 {object} apphttp.ProblemDetails
+// @Failure      404 {object} apphttp.ProblemDetails
+// @Failure      409 {object} apphttp.ProblemDetails
+// @Failure      500 {object} apphttp.ProblemDetails
+// @Router       /policies [post]
+func (h *PolicyHandler) Create(c *gin.Context) {
+	var req dto.CreatePolicyRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.Error(domain.Validation("validation failed", validationErrors(err)))
+		return
+	}
+	res, err := h.svc.Create(c.Request.Context(), req)
+	if err != nil {
+		c.Error(err)
+		return
+	}
+	c.JSON(http.StatusCreated, res)
+}
+
+// List godoc
+// @Summary      List policies
+// @Tags         policies
+// @Produce      json
+// @Success      200 {array} dto.PolicyResponse
+// @Failure      500 {object} apphttp.ProblemDetails
+// @Router       /policies [get]
+func (h *PolicyHandler) List(c *gin.Context) {
+	res, err := h.svc.List(c.Request.Context())
+	if err != nil {
+		c.Error(err)
+		return
+	}
+	c.JSON(http.StatusOK, res)
+}
+
+// GetByID godoc
+// @Summary      Get policy by ID
+// @Tags         policies
+// @Produce      json
+// @Param        id path string true "Policy ID (UUID)"
+// @Success      200 {object} dto.PolicyResponse
+// @Failure      400 {object} apphttp.ProblemDetails
+// @Failure      404 {object} apphttp.ProblemDetails
+// @Failure      500 {object} apphttp.ProblemDetails
+// @Router       /policies/{id} [get]
+func (h *PolicyHandler) GetByID(c *gin.Context) {
+	id, err := parseUUID(c.Param("id"))
+	if err != nil {
+		c.Error(err)
+		return
+	}
+	res, err := h.svc.GetByID(c.Request.Context(), id)
+	if err != nil {
+		c.Error(err)
+		return
+	}
+	c.JSON(http.StatusOK, res)
+}
+
+// Update godoc
+// @Summary      Update policy (Draft only)
+// @Tags         policies
+// @Accept       json
+// @Produce      json
+// @Param        id path string true "Policy ID (UUID)"
+// @Param        request body dto.UpdatePolicyRequest true "Update policy request"
+// @Success      200 {object} dto.PolicyResponse
+// @Failure      400 {object} apphttp.ProblemDetails
+// @Failure      404 {object} apphttp.ProblemDetails
+// @Failure      409 {object} apphttp.ProblemDetails
+// @Failure      500 {object} apphttp.ProblemDetails
+// @Router       /policies/{id} [put]
+func (h *PolicyHandler) Update(c *gin.Context) {
+	id, err := parseUUID(c.Param("id"))
+	if err != nil {
+		c.Error(err)
+		return
+	}
+	var req dto.UpdatePolicyRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.Error(domain.Validation("validation failed", validationErrors(err)))
+		return
+	}
+	res, err := h.svc.Update(c.Request.Context(), id, req)
+	if err != nil {
+		c.Error(err)
+		return
+	}
+	c.JSON(http.StatusOK, res)
+}
+
+// Delete godoc
+// @Summary      Delete policy (Draft only, soft delete)
+// @Tags         policies
+// @Param        id path string true "Policy ID (UUID)"
+// @Success      204
+// @Failure      400 {object} apphttp.ProblemDetails
+// @Failure      404 {object} apphttp.ProblemDetails
+// @Failure      409 {object} apphttp.ProblemDetails
+// @Failure      500 {object} apphttp.ProblemDetails
+// @Router       /policies/{id} [delete]
+func (h *PolicyHandler) Delete(c *gin.Context) {
+	id, err := parseUUID(c.Param("id"))
+	if err != nil {
+		c.Error(err)
+		return
+	}
+	if err := h.svc.Delete(c.Request.Context(), id); err != nil {
+		c.Error(err)
+		return
+	}
+	c.Status(http.StatusNoContent)
+}
+
+// Activate godoc
+// @Summary      Activate policy (Draft -> Active)
+// @Tags         policies
+// @Produce      json
+// @Param        id path string true "Policy ID (UUID)"
+// @Success      200 {object} dto.PolicyResponse
+// @Failure      400 {object} apphttp.ProblemDetails
+// @Failure      404 {object} apphttp.ProblemDetails
+// @Failure      409 {object} apphttp.ProblemDetails
+// @Failure      500 {object} apphttp.ProblemDetails
+// @Router       /policies/{id}/activate [post]
+func (h *PolicyHandler) Activate(c *gin.Context) {
+	id, err := parseUUID(c.Param("id"))
+	if err != nil {
+		c.Error(err)
+		return
+	}
+	res, err := h.svc.Activate(c.Request.Context(), id)
+	if err != nil {
+		c.Error(err)
+		return
+	}
+	c.JSON(http.StatusOK, res)
+}
+
+// Cancel godoc
+// @Summary      Cancel policy (Draft/Active -> Cancelled)
+// @Tags         policies
+// @Accept       json
+// @Produce      json
+// @Param        id path string true "Policy ID (UUID)"
+// @Param        request body dto.CancelPolicyRequest true "Cancel policy request"
+// @Success      200 {object} dto.PolicyResponse
+// @Failure      400 {object} apphttp.ProblemDetails
+// @Failure      404 {object} apphttp.ProblemDetails
+// @Failure      409 {object} apphttp.ProblemDetails
+// @Failure      500 {object} apphttp.ProblemDetails
+// @Router       /policies/{id}/cancel [post]
+func (h *PolicyHandler) Cancel(c *gin.Context) {
+	id, err := parseUUID(c.Param("id"))
+	if err != nil {
+		c.Error(err)
+		return
+	}
+	var req dto.CancelPolicyRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.Error(domain.Validation("validation failed", validationErrors(err)))
+		return
+	}
+	res, err := h.svc.Cancel(c.Request.Context(), id, req)
+	if err != nil {
+		c.Error(err)
+		return
+	}
+	c.JSON(http.StatusOK, res)
+}
+
+var _policyProblemDetails = apphttp.ProblemDetails{}

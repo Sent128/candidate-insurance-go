@@ -10,7 +10,7 @@ import (
 	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
-func New(customerHandler *handler.CustomerHandler) *gin.Engine {
+func New(customerHandler *handler.CustomerHandler, policyHandler *handler.PolicyHandler) *gin.Engine {
 	r := gin.New()
 	r.Use(gin.Recovery())
 	r.Use(middleware.ErrorHandler())
@@ -22,5 +22,6 @@ func New(customerHandler *handler.CustomerHandler) *gin.Engine {
 
 	v1 := r.Group("/api/v1")
 	customerHandler.RegisterRoutes(v1)
+	policyHandler.RegisterRoutes(v1)
 	return r
 }

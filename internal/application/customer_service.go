@@ -31,6 +31,10 @@ func (s *CustomerService) Create(ctx context.Context, req dto.CreateCustomerRequ
 	if err := validateNationalID(req.NationalID); err != nil {
 		return nil, err
 	}
+	dob, err := parseDate(req.DateOfBirth)
+	if err != nil {
+		return nil, domain.Validation("validation failed", map[string][]string{"dateOfBirth": {"invalid date format, expected YYYY-MM-DD"}})
+	}
 	exists, err := s.repo.ExistsByNationalIDOrEmail(ctx, req.NationalID, req.Email, nil)
 	if err != nil {
 		return nil, domain.Internal("failed to check customer uniqueness", err)
@@ -43,13 +47,14 @@ func (s *CustomerService) Create(ctx context.Context, req dto.CreateCustomerRequ
 
 	now := s.clock.Now()
 	c := &domain.Customer{
-		ID:         uuid.New(),
-		NationalID: req.NationalID,
-		FirstName:  strings.TrimSpace(req.FirstName),
-		LastName:   strings.TrimSpace(req.LastName),
-		Email:      strings.TrimSpace(req.Email),
-		Phone:      req.Phone,
-		CreatedAt:  now,
+		ID:          uuid.New(),
+		NationalID:  req.NationalID,
+		FirstName:   strings.TrimSpace(req.FirstName),
+		LastName:    strings.TrimSpace(req.LastName),
+		DateOfBirth: dob,
+		Email:       strings.TrimSpace(req.Email),
+		Phone:       req.Phone,
+		CreatedAt:   now,
 	}
 	if err := s.repo.Create(ctx, c); err != nil {
 		return nil, domain.Internal("failed to create customer", err)
@@ -83,6 +88,10 @@ func (s *CustomerService) Update(ctx context.Context, id uuid.UUID, req dto.Upda
 	if err := validateNationalID(req.NationalID); err != nil {
 		return nil, err
 	}
+	dob, err := parseDate(req.DateOfBirth)
+	if err != nil {
+		return nil, domain.Validation("validation failed", map[string][]string{"dateOfBirth": {"invalid date format, expected YYYY-MM-DD"}})
+	}
 	c, err := s.repo.GetByID(ctx, id)
 	if err != nil {
 		return nil, err
@@ -101,6 +110,7 @@ func (s *CustomerService) Update(ctx context.Context, id uuid.UUID, req dto.Upda
 	c.NationalID = req.NationalID
 	c.FirstName = strings.TrimSpace(req.FirstName)
 	c.LastName = strings.TrimSpace(req.LastName)
+	c.DateOfBirth = dob
 	c.Email = strings.TrimSpace(req.Email)
 	c.Phone = req.Phone
 	c.UpdatedAt = &now
@@ -144,13 +154,14 @@ func validateNationalID(id string) error {
 
 func mapCustomerResponse(c *domain.Customer) dto.CustomerResponse {
 	return dto.CustomerResponse{
-		ID:         c.ID.String(),
-		NationalID: c.NationalID,
-		FirstName:  c.FirstName,
-		LastName:   c.LastName,
-		Email:      c.Email,
-		Phone:      c.Phone,
-		CreatedAt:  c.CreatedAt,
-		UpdatedAt:  c.UpdatedAt,
+		ID:          c.ID.String(),
+		NationalID:  c.NationalID,
+		FirstName:   c.FirstName,
+		LastName:    c.LastName,
+		DateOfBirth: c.DateOfBirth.Format("2006-01-02"),
+		Email:       c.Email,
+		Phone:       c.Phone,
+		CreatedAt:   c.CreatedAt,
+		UpdatedAt:   c.UpdatedAt,
 	}
 }

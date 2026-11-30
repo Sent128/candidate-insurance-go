@@ -20,10 +20,11 @@ func TestCustomerService_Create_InvalidNationalID(t *testing.T) {
 	svc := application.NewCustomerService(memory.NewCustomerRepository(), fixedClock{t: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)})
 
 	_, err := svc.Create(context.Background(), dto.CreateCustomerRequest{
-		NationalID: "123", // invalid
-		FirstName:  "John",
-		LastName:   "Doe",
-		Email:      "john@example.com",
+		NationalID:  "123", // invalid
+		FirstName:   "John",
+		LastName:    "Doe",
+		DateOfBirth: "1990-01-01",
+		Email:       "john@example.com",
 	})
 
 	var appErr *domain.AppError
@@ -35,10 +36,11 @@ func TestCustomerService_Create_InvalidNationalID(t *testing.T) {
 func TestCustomerService_Create_Duplicate_ReturnsConflict(t *testing.T) {
 	svc := application.NewCustomerService(memory.NewCustomerRepository(), fixedClock{t: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)})
 	req := dto.CreateCustomerRequest{
-		NationalID: "1234567890121", // checksum valid
-		FirstName:  "John",
-		LastName:   "Doe",
-		Email:      "john@example.com",
+		NationalID:  "1234567890121", // checksum valid
+		FirstName:   "John",
+		LastName:    "Doe",
+		DateOfBirth: "1990-01-01",
+		Email:       "john@example.com",
 	}
 
 	_, err := svc.Create(context.Background(), req)
