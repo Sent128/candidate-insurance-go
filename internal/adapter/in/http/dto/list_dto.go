@@ -21,16 +21,3 @@ type PolicyListResponse struct {
 	TotalItems int              `json:"totalItems"`
 	TotalPages int              `json:"totalPages"`
 }
-
-func NormalizePage(page, pageSize int) (int, int) {
-	if page <= 0 {
-		page = 1
-	}
-	if pageSize <= 0 {
-		pageSize = 20
-	}
-	if pageSize > 100 {
-		pageSize = 100
-	}
-	return page, pageSize
-}

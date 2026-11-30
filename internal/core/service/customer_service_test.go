@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Sent128/candidate-insurance-go.git/internal/core/service"
-		"github.com/Sent128/candidate-insurance-go.git/internal/core/domain"
 	"github.com/Sent128/candidate-insurance-go.git/internal/adapter/out/persistence/memory"
+	"github.com/Sent128/candidate-insurance-go.git/internal/core/domain"
+	"github.com/Sent128/candidate-insurance-go.git/internal/core/service"
 	"github.com/stretchr/testify/require"
 )
 

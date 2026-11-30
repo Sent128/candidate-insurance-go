@@ -69,7 +69,12 @@ func (r *PolicyRepository) List(_ context.Context, filter port.PolicyListFilter)
 		}
 		out = append(out, p)
 	}
-	sort.Slice(out, func(i, j int) bool { return out[i].CreatedAt.After(out[j].CreatedAt) })
+	sort.SliceStable(out, func(i, j int) bool {
+		if out[i].CreatedAt.Equal(out[j].CreatedAt) {
+			return out[i].ID.String() > out[j].ID.String()
+		}
+		return out[i].CreatedAt.After(out[j].CreatedAt)
+	})
 	total := len(out)
 	page, pageSize := filter.Page, filter.PageSize
 	if page <= 0 {

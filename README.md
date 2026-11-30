@@ -78,7 +78,7 @@ go test ./...
 Regenerate เมื่อแก้ annotation:
 
 ```bash
-/Users/sent128/go/bin/swag init -g cmd/api/main.go -o docs --parseDependency --parseInternal
+swag init -g cmd/api/main.go -o docs --parseDependency --parseInternal
 ```
 
 ## API Endpoints

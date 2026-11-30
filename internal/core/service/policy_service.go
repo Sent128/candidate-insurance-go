@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-		"github.com/Sent128/candidate-insurance-go.git/internal/core/domain"
+	"github.com/Sent128/candidate-insurance-go.git/internal/core/domain"
 	"github.com/Sent128/candidate-insurance-go.git/internal/core/port"
 	"github.com/google/uuid"
 )
@@ -21,7 +21,7 @@ func NewPolicyService(repo port.PolicyRepository, customerRepo port.CustomerRepo
 }
 
 func (s *PolicyService) Create(ctx context.Context, req CreatePolicyInput) (*PolicyOutput, error) {
-	customerID, policy, err := s.validateAndBuildPolicy(ctx, req, nil)
+	customerID, policy, err := s.validateAndBuildPolicy(ctx, req)
 	if err != nil {
 		return nil, err
 	}
@@ -113,7 +113,7 @@ func (s *PolicyService) Update(ctx context.Context, id uuid.UUID, req CreatePoli
 		return nil, domain.Conflict("only Draft policy can be updated", map[string][]string{"status": {"only Draft policy can be updated"}})
 	}
 
-	_, updated, err := s.validateAndBuildPolicy(ctx, req, &id)
+	_, updated, err := s.validateAndBuildPolicy(ctx, req)
 	if err != nil {
 		return nil, err
 	}
@@ -198,8 +198,7 @@ func (s *PolicyService) Cancel(ctx context.Context, id uuid.UUID, req CancelPoli
 	return &res, nil
 }
 
-func (s *PolicyService) validateAndBuildPolicy(ctx context.Context, req CreatePolicyInput, excludeID *uuid.UUID) (uuid.UUID, *domain.Policy, error) {
-	_ = excludeID
+func (s *PolicyService) validateAndBuildPolicy(ctx context.Context, req CreatePolicyInput) (uuid.UUID, *domain.Policy, error) {
 	customerID, err := uuid.Parse(req.CustomerID)
 	if err != nil {
 		return uuid.Nil, nil, domain.Validation("validation failed", map[string][]string{"customerId": {"invalid uuid"}})

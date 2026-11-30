@@ -2,9 +2,12 @@ package service
 
 import (
 	"context"
+	"net/mail"
 	"strings"
+	"time"
+	"unicode"
 
-		"github.com/Sent128/candidate-insurance-go.git/internal/core/domain"
+	"github.com/Sent128/candidate-insurance-go.git/internal/core/domain"
 	"github.com/Sent128/candidate-insurance-go.git/internal/core/port"
 	"github.com/google/uuid"
 )
@@ -20,15 +23,9 @@ func NewCustomerService(repo port.CustomerRepository, policyRepo port.PolicyRepo
 }
 
 func (s *CustomerService) Create(ctx context.Context, req CreateCustomerInput) (*CustomerOutput, error) {
-	if err := validateNationalID(req.NationalID); err != nil {
-		return nil, err
-	}
-	dob, err := parseDate(req.DateOfBirth)
-	if err != nil {
-		return nil, domain.Validation("validation failed", map[string][]string{"dateOfBirth": {"invalid date format, expected YYYY-MM-DD"}})
-	}
-	if dob.After(s.clock.Now().UTC()) {
-		return nil, domain.Validation("validation failed", map[string][]string{"dateOfBirth": {"dateOfBirth must not be in the future"}})
+	dob, errs := validateCustomerInput(req, s.clock.Now().UTC())
+	if len(errs) > 0 {
+		return nil, domain.Validation("validation failed", errs)
 	}
 	exists, err := s.repo.ExistsByNationalIDOrEmail(ctx, req.NationalID, req.Email, nil)
 	if err != nil {
@@ -43,12 +40,12 @@ func (s *CustomerService) Create(ctx context.Context, req CreateCustomerInput) (
 	now := s.clock.Now()
 	c := &domain.Customer{
 		ID:          uuid.New(),
-		NationalID:  req.NationalID,
+		NationalID:  strings.TrimSpace(req.NationalID),
 		FirstName:   strings.TrimSpace(req.FirstName),
 		LastName:    strings.TrimSpace(req.LastName),
 		DateOfBirth: dob,
 		Email:       strings.TrimSpace(req.Email),
-		Phone:       req.Phone,
+		Phone:       normalizePhone(req.Phone),
 		CreatedAt:   now,
 	}
 	if err := s.repo.Create(ctx, c); err != nil {
@@ -91,15 +88,9 @@ func (s *CustomerService) List(ctx context.Context, filter ListFilterInput) (*Cu
 }
 
 func (s *CustomerService) Update(ctx context.Context, id uuid.UUID, req UpdateCustomerInput) (*CustomerOutput, error) {
-	if err := validateNationalID(req.NationalID); err != nil {
-		return nil, err
-	}
-	dob, err := parseDate(req.DateOfBirth)
-	if err != nil {
-		return nil, domain.Validation("validation failed", map[string][]string{"dateOfBirth": {"invalid date format, expected YYYY-MM-DD"}})
-	}
-	if dob.After(s.clock.Now().UTC()) {
-		return nil, domain.Validation("validation failed", map[string][]string{"dateOfBirth": {"dateOfBirth must not be in the future"}})
+	dob, errs := validateCustomerInput(req, s.clock.Now().UTC())
+	if len(errs) > 0 {
+		return nil, domain.Validation("validation failed", errs)
 	}
 	c, err := s.repo.GetByID(ctx, id)
 	if err != nil {
@@ -116,12 +107,12 @@ func (s *CustomerService) Update(ctx context.Context, id uuid.UUID, req UpdateCu
 	}
 
 	now := s.clock.Now()
-	c.NationalID = req.NationalID
+	c.NationalID = strings.TrimSpace(req.NationalID)
 	c.FirstName = strings.TrimSpace(req.FirstName)
 	c.LastName = strings.TrimSpace(req.LastName)
 	c.DateOfBirth = dob
 	c.Email = strings.TrimSpace(req.Email)
-	c.Phone = req.Phone
+	c.Phone = normalizePhone(req.Phone)
 	c.UpdatedAt = &now
 
 	if err := s.repo.Update(ctx, c); err != nil {
@@ -150,24 +141,107 @@ func (s *CustomerService) Delete(ctx context.Context, id uuid.UUID) error {
 	return nil
 }
 
-func validateNationalID(id string) error {
+func validateCustomerInput(req CreateCustomerInput, now time.Time) (time.Time, map[string][]string) {
+	errs := map[string][]string{}
+	add := func(field, msg string) { errs[field] = append(errs[field], msg) }
+
+	nationalID := strings.TrimSpace(req.NationalID)
+	if nationalID == "" {
+		add("nationalId", "nationalId is required")
+	} else {
+		addNationalIDErrors(errs, nationalID)
+	}
+
+	firstName := strings.TrimSpace(req.FirstName)
+	if firstName == "" {
+		add("firstName", "firstName is required")
+	} else if len([]rune(firstName)) > 100 {
+		add("firstName", "firstName must be at most 100 characters")
+	}
+
+	lastName := strings.TrimSpace(req.LastName)
+	if lastName == "" {
+		add("lastName", "lastName is required")
+	} else if len([]rune(lastName)) > 100 {
+		add("lastName", "lastName must be at most 100 characters")
+	}
+
+	var dob time.Time
+	if strings.TrimSpace(req.DateOfBirth) == "" {
+		add("dateOfBirth", "dateOfBirth is required")
+	} else {
+		parsed, err := parseDate(req.DateOfBirth)
+		if err != nil {
+			add("dateOfBirth", "invalid date format, expected YYYY-MM-DD")
+		} else {
+			dob = parsed
+			if dob.After(now) {
+				add("dateOfBirth", "dateOfBirth must not be in the future")
+			}
+		}
+	}
+
+	email := strings.TrimSpace(req.Email)
+	if email == "" {
+		add("email", "email is required")
+	} else if len([]rune(email)) > 200 {
+		add("email", "email must be at most 200 characters")
+	} else if _, err := mail.ParseAddress(email); err != nil {
+		add("email", "email is invalid")
+	}
+
+	if req.Phone != nil {
+		phone := strings.TrimSpace(*req.Phone)
+		if phone != "" {
+			if len(phone) < 9 || len(phone) > 10 || !isDigits(phone) {
+				add("phone", "phone must be 9-10 digits")
+			}
+		}
+	}
+
+	return dob, errs
+}
+
+func addNationalIDErrors(errs map[string][]string, id string) {
+	add := func(msg string) { errs["nationalId"] = append(errs["nationalId"], msg) }
 	if len(id) != 13 {
-		return domain.Validation("validation failed", map[string][]string{"nationalId": {"nationalId must be 13 digits"}})
+		add("nationalId must be 13 digits")
+		return
 	}
 	sum := 0
 	for i := 0; i < 12; i++ {
 		d := int(id[i] - '0')
 		if d < 0 || d > 9 {
-			return domain.Validation("validation failed", map[string][]string{"nationalId": {"nationalId must contain only digits"}})
+			add("nationalId must contain only digits")
+			return
 		}
 		sum += d * (13 - i)
 	}
 	check := (11 - (sum % 11)) % 10
 	last := int(id[12] - '0')
 	if last < 0 || last > 9 || check != last {
-		return domain.Validation("validation failed", map[string][]string{"nationalId": {"nationalId checksum is invalid"}})
+		add("nationalId checksum is invalid")
 	}
-	return nil
+}
+
+func normalizePhone(phone *string) *string {
+	if phone == nil {
+		return nil
+	}
+	p := strings.TrimSpace(*phone)
+	if p == "" {
+		return nil
+	}
+	return &p
+}
+
+func isDigits(s string) bool {
+	for _, r := range s {
+		if !unicode.IsDigit(r) {
+			return false
+		}
+	}
+	return s != ""
 }
 
 func mapCustomerResponse(c *domain.Customer) CustomerOutput {

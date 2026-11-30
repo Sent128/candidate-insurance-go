@@ -21,7 +21,7 @@ func ErrorHandler() gin.HandlerFunc {
 
 		c.Next()
 
-		if len(c.Errors) == 0 {
+		if len(c.Errors) == 0 || c.Writer.Written() {
 			return
 		}
 

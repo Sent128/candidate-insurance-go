@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"reflect"
 	"strings"
+	"sync"
 
 	"github.com/Sent128/candidate-insurance-go.git/internal/adapter/in/http/handler"
 	"github.com/Sent128/candidate-insurance-go.git/internal/adapter/in/http/middleware"
@@ -14,19 +15,23 @@ import (
 	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
+var registerValidatorOnce sync.Once
+
 func New(customerHandler *handler.CustomerHandler, policyHandler *handler.PolicyHandler) *gin.Engine {
-	if v, ok := binding.Validator.Engine().(*validator.Validate); ok {
-		v.RegisterTagNameFunc(func(fld reflect.StructField) string {
-			name := strings.SplitN(fld.Tag.Get("json"), ",", 2)[0]
-			if name == "-" {
-				return ""
-			}
-			if name == "" {
-				return fld.Name
-			}
-			return name
-		})
-	}
+	registerValidatorOnce.Do(func() {
+		if v, ok := binding.Validator.Engine().(*validator.Validate); ok {
+			v.RegisterTagNameFunc(func(fld reflect.StructField) string {
+				name := strings.SplitN(fld.Tag.Get("json"), ",", 2)[0]
+				if name == "-" {
+					return ""
+				}
+				if name == "" {
+					return fld.Name
+				}
+				return name
+			})
+		}
+	})
 
 	r := gin.New()
 	r.Use(gin.Recovery())

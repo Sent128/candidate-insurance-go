@@ -5,11 +5,11 @@ import (
 	"os"
 
 	_ "github.com/Sent128/candidate-insurance-go.git/docs"
-	"github.com/Sent128/candidate-insurance-go.git/internal/core/service"
-	"github.com/Sent128/candidate-insurance-go.git/internal/core/domain"
 	"github.com/Sent128/candidate-insurance-go.git/internal/adapter/in/http/handler"
 	"github.com/Sent128/candidate-insurance-go.git/internal/adapter/in/http/router"
 	"github.com/Sent128/candidate-insurance-go.git/internal/adapter/out/persistence/memory"
+	"github.com/Sent128/candidate-insurance-go.git/internal/core/domain"
+	"github.com/Sent128/candidate-insurance-go.git/internal/core/service"
 )
 
 // @title           PolicyHub API

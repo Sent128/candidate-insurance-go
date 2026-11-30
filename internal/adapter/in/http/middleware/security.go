@@ -13,10 +13,21 @@ func CORS() gin.HandlerFunc {
 		allowOrigin = "*"
 	}
 	return func(c *gin.Context) {
-		c.Writer.Header().Set("Access-Control-Allow-Origin", allowOrigin)
+		origin := allowOrigin
+		if allowOrigin != "*" {
+			c.Writer.Header().Set("Vary", "Origin")
+			reqOrigin := c.GetHeader("Origin")
+			if reqOrigin != allowOrigin {
+				origin = ""
+			}
+		}
+		if origin != "" {
+			c.Writer.Header().Set("Access-Control-Allow-Origin", origin)
+		}
 		c.Writer.Header().Set("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS")
 		c.Writer.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Request-ID")
 		c.Writer.Header().Set("Access-Control-Expose-Headers", "X-Request-ID")
+		c.Writer.Header().Set("Access-Control-Max-Age", "600")
 		if c.Request.Method == http.MethodOptions {
 			c.AbortWithStatus(http.StatusNoContent)
 			return
